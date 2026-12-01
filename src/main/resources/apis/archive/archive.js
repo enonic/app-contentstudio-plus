@@ -5,6 +5,7 @@ const iconsLib = require('/lib/archive/icons');
 const principalsLib = require('/lib/archive/principals');
 const searchLib = require('/lib/archive/search');
 const tasksLib = require('/lib/archive/tasks');
+const versionsLib = require('/lib/archive/versions');
 
 const MAX_PRINCIPALS = 100;
 const JSON_TYPE = 'application/json';
@@ -41,6 +42,16 @@ exports.get = (req) => {
         const isValid = isContentId(params.attachment) && typeof params.name === 'string' && params.name.length > 0;
         const serve = () => attachmentsLib.serveAttachment(params.attachment, params.name);
         return isValid ? runInArchive(params.project, serve) : badRequest();
+    }
+
+    if (params.versions !== undefined) {
+        const isValid = isContentId(params.versions);
+        return isValid ? versionsLib.serveVersions(params.project, params.versions, params.archived === 'true') : badRequest();
+    }
+
+    if (params.version !== undefined) {
+        const isValid = isContentId(params.version) && isContentId(params.contentId);
+        return isValid ? versionsLib.serveVersion(params.project, params.contentId, params.version) : badRequest();
     }
 
     if (params.parentId !== undefined && !isContentId(params.parentId)) {

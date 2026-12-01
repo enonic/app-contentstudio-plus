@@ -3,7 +3,7 @@ import {getActiveProjectName} from '../../../shared/project';
 import type {ContentVersionsJson} from '../../../resource/json/ContentVersionJson';
 import {$config} from '../../../shared/config';
 import {type ContentVersion, toContentVersion} from '../shared/content/contentVersion';
-import {ARCHIVE_ROOT, CONTENT_ROOT, getCmsRestUrl, withParams} from './cms';
+import {withParams} from './cms';
 
 export type PublishReportData = {
     path: string;
@@ -11,6 +11,8 @@ export type PublishReportData = {
 };
 
 export type VersionContent = Record<string, unknown>;
+
+type PublishReportJson = ContentVersionsJson & {path: string};
 
 const VERSION_METADATA_KEYS = [
     '_id',
@@ -34,22 +36,17 @@ const rethrow = (error: Error): never => {
     throw error;
 };
 
-const fetchContentPath = (contentId: string, isArchived: boolean): Promise<string> => {
-    const url = withParams(getCmsRestUrl(isArchived ? ARCHIVE_ROOT : CONTENT_ROOT, ''), {id: contentId});
+export function fetchPublishReportData(contentId: string, isArchived: boolean): Promise<PublishReportData> {
+    const url = withParams($config.get().services.archiveUrl, {
+        project: getActiveProjectName(),
+        versions: contentId,
+        archived: String(isArchived),
+    });
 
-    return requestJson<{path: string}>(url).match((json) => json.path, rethrow);
-};
-
-const fetchContentVersions = (contentId: string): Promise<ContentVersion[]> =>
-    requestJson<ContentVersionsJson>(getCmsRestUrl(CONTENT_ROOT, 'getVersions'), {
-        method: 'POST',
-        body: {contentId, size: -1},
-    }).match((json) => json.contentVersions.map(toContentVersion), rethrow);
-
-export async function fetchPublishReportData(contentId: string, isArchived: boolean): Promise<PublishReportData> {
-    const [path, versions] = await Promise.all([fetchContentPath(contentId, isArchived), fetchContentVersions(contentId)]);
-
-    return {path, versions};
+    return requestJson<PublishReportJson>(url).match(
+        (json) => ({path: json.path, versions: json.contentVersions.map(toContentVersion)}),
+        rethrow,
+    );
 }
 
 const stripMetadata = (content: VersionContent): VersionContent => {
@@ -66,10 +63,10 @@ export function fetchVersionContent(contentId: string, versionId: string): Promi
         return cached;
     }
 
-    const url = withParams($config.get().services.contentUrl, {
+    const url = withParams($config.get().services.archiveUrl, {
+        project: getActiveProjectName(),
         contentId,
-        versionId,
-        repositoryId: `com.enonic.cms.${getActiveProjectName()}`,
+        version: versionId,
     });
     const promise = requestJson<VersionContent>(url).match(stripMetadata, rethrow);
     versionContentCache.set(versionId, promise);

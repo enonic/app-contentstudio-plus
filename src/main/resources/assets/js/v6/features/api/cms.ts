@@ -3,8 +3,6 @@ import {$config} from '../../../shared/config';
 
 export const CONTENT_ROOT = 'content';
 
-export const ARCHIVE_ROOT = 'archive';
-
 const joinPath = (...segments: string[]): string =>
     segments.filter(Boolean).join('/').replace(/(^|[^:])\/{2,}/g, '$1/');
 
