@@ -1,59 +1,130 @@
-import {BrowseItemPanel} from '@enonic/lib-admin-ui/app/browse/BrowseItemPanel';
-import {ViewItem} from '@enonic/lib-admin-ui/app/view/ViewItem';
-import {SelectableListBoxPanel} from '@enonic/lib-admin-ui/ui/panel/SelectableListBoxPanel';
-import {ListBoxToolbar} from '@enonic/lib-admin-ui/ui/selector/list/ListBoxToolbar';
-import {SelectableListBoxWrapper} from '@enonic/lib-admin-ui/ui/selector/list/SelectableListBoxWrapper';
-import {SelectableTreeListBoxKeyNavigator} from '@enonic/lib-admin-ui/ui/selector/list/SelectableTreeListBoxKeyNavigator';
-import {ResponsiveBrowsePanel} from '@enonic/lib-contentstudio/app/browse/ResponsiveBrowsePanel';
-import type {BrowseHostConfig} from '@enonic/lib-contentstudio/v6/pages/browse/ui/layout/BrowseLayout';
-import Q from 'q';
+import {Body} from '@enonic/lib-admin-ui/dom/Body';
+import {Panel} from '@enonic/lib-admin-ui/ui/panel/Panel';
+import {$isContentFilterOpen, setContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
+import {BrowseLayoutElement} from '@enonic/lib-contentstudio/v6/pages/browse/ui/layout/BrowseLayout';
+import {
+    $contextPanelMode,
+    $isContextLayoutMeasured,
+    setContextOpen,
+    setMobilePreviewOpen,
+    shouldCollapseContextInitially,
+} from '@enonic/lib-contentstudio/v6/shared/app-state/browsePanels.store';
+import {$activeWidgetId} from '@enonic/lib-contentstudio/v6/widgets/context-panel/model/contextWidgets.store';
 import {ArchiveBrowseItemPanel} from './ArchiveBrowseItemPanel';
 import {ArchiveBrowseToolbarElement} from './ArchiveBrowseToolbar';
-import {ArchiveContentViewItem} from './ArchiveContentViewItem';
-import {ArchiveTreeListSelectablePanelProxy} from './ArchiveTreeListSelectablePanelProxy';
-import {ArchiveTreeList} from './ArchiveTreeList';
-import {$isContentFilterOpen, setContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
+import {toLegacyViewItem} from './ArchiveLegacyContent';
 import {subscribeToArchiveEvents} from './shared/events';
 import {$activeProject} from './shared/project';
 import {loadArchiveItems, removeArchiveItems} from './v6/features/store/archive-list';
 import {refreshArchiveSearchFacets, resetArchiveSearch} from './v6/features/store/archive-search';
-import {clearSelection} from './v6/features/store/archive-selection';
+import {$currentIds, clearSelection, getCurrentItems} from './v6/features/store/archive-selection';
 import {ArchiveTreeListElement} from './v6/features/views/browse/archive/ArchiveTreeListElement';
+import {ArchiveTreeListToolbarElement} from './v6/features/views/browse/archive/ArchiveTreeListToolbar';
 import {ArchiveFilterPanelElement} from './v6/features/views/browse/filter/ArchiveFilterPanel';
 import {ARCHIVE_CONTEXT_PANEL, registerArchiveContextWidgets} from './v6/features/views/context/archiveContextWidgets';
 
+const MOBILE_MODE_CLASS = 'mobile-mode';
+const SELECTION_DEBOUNCE_MS = 50;
+const SELECTION_SETTLE_MS = 250;
+
 export class ArchiveBrowsePanel
-    extends ResponsiveBrowsePanel {
+    extends Panel {
 
-    protected treeListBox: ArchiveTreeList;
+    private readonly listPanel: Panel;
 
-    protected archiveTreeList: ArchiveTreeListElement;
+    private readonly archiveTreeList: ArchiveTreeListElement;
 
-    protected toolbar: ListBoxToolbar<ArchiveContentViewItem>;
+    private readonly previewPanel: ArchiveBrowseItemPanel;
 
-    protected selectionWrapper: SelectableListBoxWrapper<ArchiveContentViewItem>;
+    constructor() {
+        super('responsive-browse-panel archive-browse-panel');
 
-    doRender(): Q.Promise<boolean> {
-        return super.doRender().then((rendered: boolean) => {
-            this.addClass('archive-browse-panel');
+        registerArchiveContextWidgets();
 
-            return rendered;
+        this.archiveTreeList = new ArchiveTreeListElement();
+        this.listPanel = new Panel('selectable-list-box-panel flex flex-col');
+        this.listPanel.appendChild(new ArchiveTreeListToolbarElement());
+        this.listPanel.appendChild(this.archiveTreeList);
+
+        this.previewPanel = new ArchiveBrowseItemPanel();
+
+        this.appendChild(new ArchiveBrowseToolbarElement());
+        this.appendChild(new BrowseLayoutElement({
+            gridPanel: this.listPanel,
+            previewPanel: this.previewPanel,
+            filterPanel: new ArchiveFilterPanelElement(),
+            storageId: 'archive-layout',
+            contextPanel: ARCHIVE_CONTEXT_PANEL,
+        }));
+
+        this.initSelectionListener();
+        this.initLayoutListeners();
+        this.initArchiveListeners();
+    }
+
+    // Rapid selection changes settle before the preview follows them.
+    private initSelectionListener(): void {
+        let debounceTimer = 0;
+        let settleTimer = 0;
+        let recentlySelected = false;
+
+        const updatePreview = (): void => {
+            const last = getCurrentItems().at(-1);
+            this.previewPanel.togglePreviewForItem(last ? toLegacyViewItem(last) : undefined);
+        };
+
+        $currentIds.listen(() => {
+            window.clearTimeout(debounceTimer);
+            debounceTimer = window.setTimeout(() => {
+                const isDelayed = recentlySelected;
+                if (!isDelayed) {
+                    updatePreview();
+                }
+                recentlySelected = true;
+
+                window.clearTimeout(settleTimer);
+                settleTimer = window.setTimeout(() => {
+                    recentlySelected = false;
+                    if (isDelayed) {
+                        updatePreview();
+                    }
+                }, SELECTION_SETTLE_MS);
+            }, SELECTION_DEBOUNCE_MS);
         });
     }
 
-    protected initElements(): void {
-        registerArchiveContextWidgets();
-        super.initElements();
+    private initLayoutListeners(): void {
+        $contextPanelMode.subscribe((mode, prevMode) => {
+            const isMobile = mode === 'mobile';
+            if (prevMode !== undefined && isMobile === (prevMode === 'mobile')) {
+                return;
+            }
 
-        this.browseLayout.setProps({filterPanel: new ArchiveFilterPanelElement()});
-        this.browseToolbar.hide();
+            if (!isMobile) {
+                setMobilePreviewOpen(false);
+            }
 
-        this.prependChild(new ArchiveBrowseToolbarElement());
+            Body.get().toggleClass(MOBILE_MODE_CLASS, isMobile);
+            this.toggleClass(MOBILE_MODE_CLASS, isMobile);
+            this.listPanel.toggleClass(MOBILE_MODE_CLASS, isMobile);
+        });
+
+        let unsubscribeInitialOpen: (() => void) | undefined;
+        unsubscribeInitialOpen = $isContextLayoutMeasured.subscribe((measured) => {
+            if (!measured) {
+                return;
+            }
+
+            unsubscribeInitialOpen?.();
+            unsubscribeInitialOpen = undefined;
+
+            if (!shouldCollapseContextInitially() && $activeWidgetId.get() != null) {
+                setContextOpen(true);
+            }
+        });
     }
 
-    protected initListeners(): void {
-        super.initListeners();
-
+    private initArchiveListeners(): void {
         let isRefreshTriggered = false;
 
         const refreshHandler = (): void => {
@@ -85,43 +156,5 @@ export class ArchiveBrowsePanel
         this.archiveTreeList.whenRendered(() => {
             void loadArchiveItems();
         });
-    }
-
-    protected createBrowseItemPanel(): BrowseItemPanel {
-        return new ArchiveBrowseItemPanel();
-    }
-
-    protected createListBoxPanel(): SelectableListBoxPanel<ViewItem> {
-        this.treeListBox = new ArchiveTreeList({scrollParent: this});
-
-        this.selectionWrapper = new SelectableListBoxWrapper<ArchiveContentViewItem>(this.treeListBox, {
-            className: 'archive-list-box-wrapper',
-            maxSelected: 0,
-            checkboxPosition: 'left',
-            highlightMode: true,
-        });
-
-        this.toolbar = new ListBoxToolbar<ArchiveContentViewItem>(this.selectionWrapper, {
-            refreshAction: () => {
-                void loadArchiveItems();
-            },
-        });
-        this.toolbar.hideAndDisableSelectionToggler();
-
-        this.archiveTreeList = new ArchiveTreeListElement();
-
-        return new ArchiveTreeListSelectablePanelProxy(this.selectionWrapper, this.archiveTreeList, this.toolbar);
-    }
-
-    protected togglePreviewPanelDependingOnScreenSize(): void {
-        //
-    }
-
-    protected createKeyNavigator() {
-        return new SelectableTreeListBoxKeyNavigator(this.selectionWrapper);
-    }
-
-    protected getBrowseHostConfig(): BrowseHostConfig {
-        return {storageId: 'archive-layout', contextPanel: ARCHIVE_CONTEXT_PANEL};
     }
 }
