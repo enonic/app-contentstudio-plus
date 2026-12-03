@@ -5,6 +5,7 @@ const iconsLib = require('/lib/archive/icons');
 const principalsLib = require('/lib/archive/principals');
 const searchLib = require('/lib/archive/search');
 const tasksLib = require('/lib/archive/tasks');
+const variantsLib = require('/lib/archive/variants');
 const versionsLib = require('/lib/archive/versions');
 
 const MAX_PRINCIPALS = 100;
@@ -16,6 +17,7 @@ const isProject = common.isProject;
 const isContentId = common.isContentId;
 const toStrings = common.toStrings;
 const runInArchive = common.runInArchive;
+const runInProject = common.runInProject;
 
 exports.get = (req) => {
     const taskId = tasksLib.findTaskId(req.path);
@@ -35,7 +37,8 @@ exports.get = (req) => {
     }
 
     if (params.icon !== undefined) {
-        return isContentId(params.icon) ? runInArchive(params.project, () => iconsLib.serveIcon(params.icon)) : badRequest();
+        const run = params.archived === 'false' ? runInProject : runInArchive;
+        return isContentId(params.icon) ? run(params.project, () => iconsLib.serveIcon(params.icon)) : badRequest();
     }
 
     if (params.attachment !== undefined) {
@@ -52,6 +55,14 @@ exports.get = (req) => {
     if (params.version !== undefined) {
         const isValid = isContentId(params.version) && isContentId(params.contentId);
         return isValid ? versionsLib.serveVersion(params.project, params.contentId, params.version) : badRequest();
+    }
+
+    if (params.content !== undefined) {
+        return isContentId(params.content) ? variantsLib.serveContent(params.project, params.content) : badRequest();
+    }
+
+    if (params.variants !== undefined) {
+        return isContentId(params.variants) ? variantsLib.serveVariants(params.project, params.variants) : badRequest();
     }
 
     if (params.parentId !== undefined && !isContentId(params.parentId)) {
@@ -92,6 +103,11 @@ exports.post = (req) => {
         return ok(runInArchive(body.project, run));
     }
 
+    if (body.action === 'duplicateVariant') {
+        const isValid = isContentId(body.contentId) && isPath(body.parent) && isName(body.name);
+        return isValid ? variantsLib.duplicate(body.project, body.contentId, body.parent, body.name) : badRequest();
+    }
+
     if (body.action === 'search') {
         const params = searchLib.parseSearchParams(body);
         return ok(runInArchive(params.project, () => searchLib.search(params, (req.locales || []).join(','))));
@@ -99,6 +115,10 @@ exports.post = (req) => {
 
     return badRequest();
 };
+
+const isPath = (value) => typeof value === 'string' && value.charAt(0) === '/';
+
+const isName = (value) => typeof value === 'string' && value.length > 0 && value.indexOf('/') < 0;
 
 // A cross-site form cannot send this content type without a preflight.
 const isJson = (contentType) => typeof contentType === 'string' && contentType.toLowerCase().indexOf(JSON_TYPE) === 0;
