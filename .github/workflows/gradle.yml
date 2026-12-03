@@ -113,6 +113,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: 'ui-test-report-${{ matrix.suite }}'
+          name: 'ui-test-report-CSPlus'
           path: |
             testing/build/reports
