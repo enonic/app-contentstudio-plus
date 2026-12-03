@@ -19,7 +19,13 @@ describe(`publish.report.widget.spec: tests for 'Publish report' widget - 'Gener
     }
 
     let FOLDER1;
-    const CURRENT_DATE = new Date().toJSON().slice(0, 10);
+    // The widget displays dates in the local time zone, so the expected date is local as well (YYYY-MM-DD):
+    const getCurrentLocalDate = () => {
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${now.getFullYear()}-${month}-${day}`;
+    };
     const DATE_IN_FUTURE = '2050-11-27';
     const INVALID_DATE = '2050-111-27';
     const DATE_IN_PAST = '2010-11-27';
@@ -67,10 +73,11 @@ describe(`publish.report.widget.spec: tests for 'Publish report' widget - 'Gener
             await publishReportWidget.waitForToDateInputDisplayed();
             await publishReportWidget.waitForFromDateInputDisplayed();
             // 5. Expected date should be displayed in the both date inputs:
+            let expectedDate = getCurrentLocalDate();
             let actualFromDate = await publishReportWidget.getDateInFromInput();
-            assert.equal(actualFromDate, CURRENT_DATE, "Expected date should be in From-input");
+            assert.equal(actualFromDate, expectedDate, "Expected date should be in From-input");
             let actualToDate = await publishReportWidget.getDateInToInput();
-            assert.equal(actualToDate, CURRENT_DATE, "Expected date should be in To-input");
+            assert.equal(actualToDate, expectedDate, "Expected date should be in To-input");
         });
 
     it(`GIVEN 'Publish report' widget is opened for the published folder WHEN a date in the future has been typed in the 'From' input THEN 'Generate' button gets disabled AND 'The start date must be before the end date' message should be displayed`,
