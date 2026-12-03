@@ -1,7 +1,8 @@
-import type {AppPanel} from '@enonic/lib-admin-ui/app/AppPanel';
-import {DivEl} from '@enonic/lib-admin-ui/dom/DivEl';
-import {ArchiveAppPanel} from './ArchiveAppPanel';
 import {Body} from '@enonic/lib-admin-ui/dom/Body';
+import {DivEl} from '@enonic/lib-admin-ui/dom/DivEl';
+import {Panel} from '@enonic/lib-admin-ui/ui/panel/Panel';
+import {ResponsiveManager} from '@enonic/lib-admin-ui/ui/responsive/ResponsiveManager';
+import {ArchiveBrowsePanel} from './ArchiveBrowsePanel';
 import {fetchHasValidLicense} from './v6/features/api/license';
 import {handleError} from './shared/errors';
 import {NoLicenseBannerElement} from './v6/features/shared/license/NoLicenseBannerElement';
@@ -12,7 +13,9 @@ import {mountArchiveDialogs} from './v6/features/shared/dialogs/archive/mountArc
 export class ArchiveAppContainer
     extends DivEl {
 
-    private appPanel?: AppPanel;
+    private appPanel?: Panel;
+
+    private browsePanel?: ArchiveBrowsePanel;
 
     private noLicenseBanner?: NoLicenseBannerElement;
 
@@ -45,8 +48,6 @@ export class ArchiveAppContainer
 
         if (active) {
             this.activateAppPanel();
-        } else {
-            this.appPanel?.unbindKeys();
         }
     }
 
@@ -57,11 +58,12 @@ export class ArchiveAppContainer
 
         this.show();
 
-        if (!this.appPanel.getPanelShown()) {
-            this.appPanel.handleBrowse();
+        if (!this.browsePanel) {
+            this.browsePanel = new ArchiveBrowsePanel();
+            this.browsePanel.setDoOffset(false);
+            this.appPanel.appendChild(this.browsePanel);
+            ResponsiveManager.fireResizeEvent();
         }
-
-        this.appPanel.bindKeys();
     }
 
     private handleValidationCheckResult(isValid: boolean): void {
@@ -90,7 +92,8 @@ export class ArchiveAppContainer
         this.noLicenseBanner?.remove();
         this.noLicenseBanner = undefined;
 
-        const appPanel = new ArchiveAppPanel();
+        const appPanel = new Panel('deck-panel archive-app-panel content-app-panel');
+        appPanel.setDoOffset(false);
         this.appPanel = appPanel;
 
         this.whenRendered(() => {
