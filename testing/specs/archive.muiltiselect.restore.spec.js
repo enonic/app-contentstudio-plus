@@ -160,6 +160,7 @@ describe('archive.muiltiselect.restore.spec: tests for restore several items', f
             // 2. Archive this folder with children:
             await contentBrowsePanel.clickOnDeleteButton();
             await deleteContentDialog.waitForDialogOpened();
+            await deleteContentDialog.clickOnIgnoreInboundReferences();
             // TODO https://github.com/enonic/app-contentstudio/issues/11193
             //await deleteContentDialog.clickOnLogMessageLinkAndShowInput();
             // 3. Insert Archive message:
