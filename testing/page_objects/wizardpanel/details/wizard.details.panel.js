@@ -2,7 +2,7 @@
  * Created on 30/07/2018.
  */
 const BaseContextWindowPanel = require('../../details_panel/base.context.window.panel');
-const lib = require('../../../libs/elements');
+const {BUTTONS, TREE_GRID, DROPDOWN} = require('../../../libs/elements');
 const appConst = require('../../../libs/app_const');
 
 const xpath = {
@@ -13,15 +13,15 @@ const xpath = {
 class WizardDetailsPanel extends BaseContextWindowPanel {
 
     get widgetSelectorDropdown() {
-        return xpath.container + lib.DROPDOWN_SELECTOR.WIDGET_FILTER_DROPDOWN;
+        return xpath.container + DROPDOWN.WIDGET_COMBOBOX;
     }
 
     get widgetSelectorDropdownHandle() {
-        return xpath.container + lib.DROPDOWN_SELECTOR.WIDGET_FILTER_DROPDOWN + lib.DROP_DOWN_HANDLE;
+        return xpath.container + DROPDOWN.WIDGET_COMBOBOX + BUTTONS.buttonAriaLabel('Toggle');
     }
 
     async isContentInvalid() {
-        let selector = xpath.container + xpath.widgetItem + lib.CONTENT_SUMMARY_AND_STATUS_VIEWER;
+        let selector = xpath.container + xpath.widgetItem + TREE_GRID.CONTENT_LABEL_BLOCK;
         let attr = await this.getAttribute(selector, 'class');
         return await attr.includes('invalid');
     }
@@ -82,5 +82,3 @@ function getPanelWidth(width) {
 }
 
 module.exports = WizardDetailsPanel;
-
-

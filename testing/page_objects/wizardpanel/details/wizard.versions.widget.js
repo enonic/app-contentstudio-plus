@@ -2,7 +2,6 @@
  * Created on 30/07/2018.
  */
 const BaseVersionsWidget = require('../../details_panel/base.versions.widget');
-
 const xpath = {
     widget: "//div[contains(@id,'ContentWizardPanel')]//div[contains(@id,'VersionHistoryView')]",
     versionsList: "//ul[contains(@id,'VersionHistoryList')]",
@@ -11,6 +10,12 @@ const xpath = {
 };
 
 class WizardVersionsWidget extends BaseVersionsWidget {
+    constructor() {
+        super();
+        this._parentElement = "//div[contains(@id,'ContentWizardPanel')]";
+    }
+
+    //Gets items with all headers - Edited, Sorted, Marked as Ready,Created...
 
     get versionsWidget() {
         return xpath.widget;
@@ -19,10 +24,6 @@ class WizardVersionsWidget extends BaseVersionsWidget {
     get versionItems() {
         return this.versionsWidget + xpath.versionsList + xpath.versionItem;
     }
-
-    get publishActionItems() {
-        return this.versionsWidget + xpath.versionsList + xpath.publishActionItems;
-    }
-
 }
+
 module.exports = WizardVersionsWidget;

@@ -2,7 +2,7 @@
  * Created on 07.07.2021
  */
 const BaseDetailsPanel = require('../details_panel/base.context.window.panel');
-const lib = require('../../libs/elements');
+const {DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 
 const xpath = {
@@ -15,11 +15,11 @@ class ArchiveBrowseContextPanel extends BaseDetailsPanel {
         return xpath.container;
     }
     get widgetSelectorDropdownHandle() {
-        return xpath.container + lib.DROPDOWN_SELECTOR.WIDGET_FILTER_DROPDOWN + lib.DROP_DOWN_HANDLE;
+        return xpath.container + DROPDOWN.WIDGET_COMBOBOX + "//button[@aria-label='Toggle']";
     }
 
     get widgetSelectorDropdown() {
-        return xpath.container + lib.DROPDOWN_SELECTOR.WIDGET_FILTER_DROPDOWN;
+        return xpath.container + DROPDOWN.WIDGET_COMBOBOX;
     }
 
     waitForContextPanelLoaded() {
@@ -39,4 +39,3 @@ class ArchiveBrowseContextPanel extends BaseDetailsPanel {
 }
 
 module.exports = ArchiveBrowseContextPanel;
-

@@ -10,7 +10,7 @@ const contentBuilder = require("../libs/content.builder");
 const DeleteContentDialog = require('../page_objects/delete.content.dialog');
 const ArchiveBrowsePanel = require('../page_objects/archive/archive.browse.panel');
 
-describe('archive.content.check.duplicates.spec: tests for archiving content', function () {
+describe('archive.content.check.duplicates.spec: verifies that archived items are not duplicated in Archive grid', function () {
     this.timeout(appConst.SUITE_TIMEOUT);
     // setup standalone mode if WDIO is not defined:
     if (typeof browser === 'undefined') {
@@ -20,7 +20,7 @@ describe('archive.content.check.duplicates.spec: tests for archiving content', f
     let FOLDER1;
     let FOLDER2;
 
-    it(`Precondition: new folder should be added`,
+    it(`Precondition: two new folders should be added`,
         async () => {
             let displayName1 = appConst.generateRandomName('folder');
             let displayName2 = appConst.generateRandomName('folder');
@@ -32,7 +32,7 @@ describe('archive.content.check.duplicates.spec: tests for archiving content', f
 
     // https://github.com/enonic/app-contentstudio-plus/issues/1665
     // Duplicated items in Archive #1665
-    it(`WHEN existing 2 folder has been archived THEN there should be no duplicates in the Archive Grid`,
+    it(`WHEN two folders have been archived one by one THEN there should be no duplicates in the Archive grid after each archiving`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             let deleteContentDialog = new DeleteContentDialog();

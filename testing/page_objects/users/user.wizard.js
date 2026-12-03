@@ -3,15 +3,17 @@
  */
 const wizards = require('./wizard.panel');
 const wpXpath = require('./wizard.panel').XPATH;
-const lib = require('../../libs/elements');
+const {BUTTONS, DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const LoaderComboBox = require('../components/loader.combobox');
+
+const itemLabelByDisplayName = displayName => `//div[@data-component='ItemLabel' and descendant::span[contains(.,'${displayName}')]]`;
 
 const XPATH = {
     container: "//div[contains(@id,'UserWizardPanel')]",
     emailInput: "//input[@type = 'email']",
-    groupOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Groups']]" + lib.COMBO_BOX_OPTION_FILTER_INPUT,
-    roleOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Roles']]" + lib.COMBO_BOX_OPTION_FILTER_INPUT,
+    groupOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Groups']]" + DROPDOWN.OPTION_FILTER_INPUT,
+    roleOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Roles']]" + DROPDOWN.OPTION_FILTER_INPUT,
     rolesGroupLink: "//li[child::a[text()='Roles & Groups']]",
     passwordGenerator: "//div[contains(@id,'PasswordGenerator')]",
     showPasswordLink: "//a[@data-i18n='Show']",
@@ -129,7 +131,7 @@ class UserWizard extends wizards.WizardPanel {
 
     //clicks on Remove icon and removes the role
     removeRole(roleDisplayName) {
-        let removeIconSelector = XPATH.container + `${lib.selectedPrincipalByDisplayName(roleDisplayName)}` + lib.REMOVE_ICON;
+        let removeIconSelector = XPATH.container + itemLabelByDisplayName(roleDisplayName) + BUTTONS.BUTTON_REMOVE_ICON;
         return this.clickOnElement(removeIconSelector).then(() => {
             return this.pause(500);
         })
@@ -200,4 +202,3 @@ class UserWizard extends wizards.WizardPanel {
 }
 
 module.exports = UserWizard;
-

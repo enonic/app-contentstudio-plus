@@ -174,9 +174,9 @@ class DependantsControls extends Page {
             let screenshot = await this.saveScreenshotUniqueName('err_show_excluded_btn');
             throw new Error(
                 'Dependants block, Error during clicking on Show Excluded button, screenshot  ' +
-                screenshot +
-                ' ' +
-                err,
+                    screenshot +
+                    ' ' +
+                    err,
             );
         }
     }

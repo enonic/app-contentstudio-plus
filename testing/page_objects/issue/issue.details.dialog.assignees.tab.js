@@ -6,7 +6,7 @@ const AssigneeSelectorDropdown = require('../components/selectors/assignee.selec
 const XPATH = {
     container: `//div[@data-component='IssueDialogDetailsContent' and @role='dialog']`,
     assigneesTabPanel: `//div[@role='tabpanel' and contains(@id,'assignees')]`,
-    assigneeSelectorDiv: `//div[@data-component='AssigneeSelector']`,
+    assigneeSelectorDiv: `//div[@data-component='PrincipalSelector']`,
     selectedAssigneeListItem: `//div[@data-component='ListItem' and @role='listitem']`,
     assigneeDisplayNameSpan: `//div[contains(@class,'flex-col')]/span[contains(@class,'font-medium')]`,
     selectedAssigneeItemByDisplayName: (displayName) =>
@@ -24,7 +24,7 @@ class IssueDetailsDialogAssigneesTab extends Page {
 
     async waitForLoaded() {
         try {
-            return await this.waitForElementDisplayed(this.assigneesOptionsFilterInput);
+            return await this.waitForElementDisplayed(this.assigneesOptionsFilterInput, appConst.mediumTimeout);
         } catch (err) {
             await this.handleError(
                 'Issue Details Dialog, Assignees tab should be loaded',
@@ -37,7 +37,7 @@ class IssueDetailsDialogAssigneesTab extends Page {
     // Returns display names of the selected users (list items below the options filter input):
     async getSelectedUsers() {
         let locator = this.assigneeSelector + XPATH.selectedAssigneeListItem + XPATH.assigneeDisplayNameSpan;
-        await this.waitForElementDisplayed(locator);
+        await this.waitForElementDisplayed(locator, appConst.mediumTimeout);
         return await this.getTextInDisplayedElements(locator);
     }
 

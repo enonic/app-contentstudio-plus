@@ -3,7 +3,7 @@
  */
 
 const Page = require('../../../page');
-const lib = require('../../../../libs/elements');
+const {COMMON, BUTTONS, DROPDOWN} = require('../../../../libs/elements');
 const appConst = require('../../../../libs/app_const');
 const LoaderComboBox = require('../../../components/loader.combobox');
 const xpath = {
@@ -18,7 +18,7 @@ const xpath = {
 class ImageInspectionPanel extends Page {
 
     get captionTextArea() {
-        return xpath.container + "//div[contains(@id,'InputView') and descendant::div[text()='Caption']]" + lib.TEXT_AREA;
+        return xpath.container + "//div[contains(@id,'InputView') and descendant::div[text()='Caption']]" + COMMON.INPUTS.TEXTAREA;
     }
 
     get imageContentComboBox() {
@@ -54,14 +54,14 @@ class ImageInspectionPanel extends Page {
     }
 
     async expandFolderInOptions(folderName) {
-        let locator = xpath.container + lib.expanderIconByName(folderName);
+        let locator = xpath.container + DROPDOWN.treeItemExpanderByDisplayName(folderName);
         this.waitForElementDisplayed(locator, appConst.mediumTimeout);
         await this.clickOnElement(locator);
         return await this.pause(300);
     }
 
     async getTreeModeOptionDisplayNames() {
-        let options = xpath.container + lib.SLICK_VIEW_PORT + lib.H6_DISPLAY_NAME;
+        let options = xpath.container + DROPDOWN.LISTBOX_OPTIONS_DIV + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         return await this.getTextInElements(options);
     }
 
@@ -90,7 +90,7 @@ class ImageInspectionPanel extends Page {
 
     async clickOnRemoveIcon() {
         try {
-            let selector = xpath.container + lib.CONTENT_SELECTED_OPTION_VIEW + lib.REMOVE_ICON;
+            let selector = xpath.container + DROPDOWN.CONTENT_COMBOBOX + BUTTONS.BUTTON_REMOVE_ICON;
             await this.waitForElementDisplayed(selector);
             await this.clickOnElement(selector);
             return await this.pause(200);
@@ -101,7 +101,7 @@ class ImageInspectionPanel extends Page {
     }
 
     async clickOnApplyButton() {
-        let selector = "//div[contains(@id,'ContextWindow')]" + lib.ACTION_BUTTON + "/span[text()='Apply']";
+        let selector = "//div[contains(@id,'ContextWindow')]" + BUTTONS.buttonAriaLabel('Apply');
         await this.clickOnElement(selector);
         return await this.pause(1000);
     }
@@ -117,4 +117,3 @@ class ImageInspectionPanel extends Page {
 }
 
 module.exports = ImageInspectionPanel;
-

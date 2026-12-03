@@ -1,5 +1,5 @@
 const Page = require('../page');
-const {BUTTONS, COMMON} = require('../../libs/elements');
+const {COMMON, BUTTONS, DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const HtmlAreaForm = require("./htmlarea.form.panel");
 const XPATH = {
@@ -23,7 +23,7 @@ class SiteConfiguratorDialog extends Page {
     }
 
     get imageSelectorUploadButton() {
-        return XPATH.container + `${XPATH.imageContentCombobox}` + lib.UPLOAD_BUTTON;
+        return XPATH.container + `${XPATH.imageContentCombobox}` + BUTTONS.UPLOAD_BUTTON;
     }
 
     get applyButton() {
@@ -125,7 +125,7 @@ class SiteConfiguratorDialog extends Page {
     }
 
     async getIdOfHtmlAreas() {
-        let selector = XPATH.container + lib.FORM_VIEW + lib.TEXT_AREA;
+        let selector = XPATH.container + COMMON.INPUTS.FORM_RENDERER_DATA_COMPONENT + COMMON.INPUTS.TEXTAREA;
         let elems = await this.findElements(selector);
         let ids = [];
         for (const item of elems) {
@@ -153,7 +153,7 @@ class SiteConfiguratorDialog extends Page {
 
     // Click on Add New button in the content selector:
     async clickOnAddNewButton() {
-        let locator = XPATH.container + lib.CONTENT_SELECTOR.DIV + lib.BUTTONS.NEW_CONTENT_BUTTON;
+        let locator = XPATH.container + DROPDOWN.CONTENT_COMBOBOX + BUTTONS.NEW_CONTENT_BUTTON;
         await this.waitForElementDisplayed(locator, appConst.mediumTimeout);
         await this.clickOnElement(locator);
     }
@@ -175,7 +175,7 @@ class SiteConfiguratorDialog extends Page {
 
     // 'text for the footer' of the dialog:
     async getHelpTextForHtmlArea() {
-        let locator = XPATH.container + XPATH.htmlAreaInputView + lib.HELP_TEXT.TEXT;
+        let locator = XPATH.container + XPATH.htmlAreaInputView + "//p[contains(@class,'help-text')]";
         await this.waitForElementDisplayed(locator, appConst.mediumTimeout);
         return await this.getTextInDisplayedElements(locator);
     }

@@ -1,6 +1,6 @@
 const Page = require('./page');
 const appConst = require('../libs/app_const');
-const lib = require('../libs/elements');
+const {BUTTONS} = require('../libs/elements');
 const XPATH = {
     container: "//div[contains(@id,'NotificationDialog')]",
     okButton: "//button/span[contains(.,'OK')]",
@@ -11,7 +11,7 @@ const XPATH = {
 class NotificationDialog extends Page {
 
     get cancelTopButton() {
-        return XPATH.container + lib.CANCEL_BUTTON_TOP;
+        return XPATH.container + BUTTONS.buttonAriaLabel('Close');
     }
 
     get okButton() {

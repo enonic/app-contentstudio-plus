@@ -3,7 +3,7 @@
  */
 const Page = require('../../page');
 const appConst = require('../../../libs/app_const');
-const lib = require('../../../libs/elements');
+const {TREE_GRID} = require('../../../libs/elements');
 
 const xpath = {
     container: `//div[contains(@id,'ExtensionView')]//div[contains(@id,'ExtensionContentItemView')]`,
@@ -15,7 +15,7 @@ const xpath = {
 class ContentWidgetItemView extends Page {
 
     async getContentName() {
-        let selector = xpath.container + xpath.contentSummary + lib.H6_DISPLAY_NAME;
+        let selector = xpath.container + xpath.contentSummary + TREE_GRID.CONTENT_LABEL_BLOCK + "//span[contains(@class,'font-semibold')]";
         await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
         return await this.getText(selector);
     }

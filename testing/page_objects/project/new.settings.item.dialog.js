@@ -1,6 +1,8 @@
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {BUTTONS} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
+
+const itemLabelByDisplayName = displayName => `//div[@data-component='ItemLabel' and descendant::span[contains(.,'${displayName}')]]`;
 
 const XPATH = {
     container: `//div[contains(@id,'NewSettingsItemDialog')]`,
@@ -10,11 +12,11 @@ const XPATH = {
 class NewSettingsItemDialog extends Page {
 
     get cancelButton() {
-        return XPATH.container + lib.CANCEL_BUTTON_DIALOG;
+        return XPATH.container + BUTTONS.buttonAriaLabel('Cancel');
     }
 
     get cancelButtonTop() {
-        return XPATH.container + lib.CANCEL_BUTTON_TOP;
+        return XPATH.container + BUTTONS.buttonAriaLabel('Close');
     }
 
     clickOnCancelButton() {
@@ -65,21 +67,20 @@ class NewSettingsItemDialog extends Page {
     }
 
     async clickOnProjectItem(dialogItem) {
-        let selector = XPATH.container + lib.itemByDisplayName(dialogItem);
+        let selector = XPATH.container + itemLabelByDisplayName(dialogItem);
         await this.waitForElementDisplayed(selector, appConst.shortTimeout);
         return await this.clickOnElement(selector);
     }
 
     waitForProjectDialogItem() {
-        let selector = XPATH.container + lib.itemByDisplayName("Project");
+        let selector = XPATH.container + itemLabelByDisplayName("Project");
         return this.waitForElementDisplayed(selector, appConst.shortTimeout);
     }
 
     waitForLayerDialogItem() {
-        let selector = XPATH.container + lib.itemByDisplayName("Layer");
+        let selector = XPATH.container + itemLabelByDisplayName("Layer");
         return this.waitForElementDisplayed(selector, appConst.shortTimeout);
     }
 }
 
 module.exports = NewSettingsItemDialog;
-

@@ -2,7 +2,7 @@
  * Created on 8.02.2018.
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {COMMON} = require('../../libs/elements');
 
 const XPATH = {
     metadataWizardTabBarItem: `//li[contains(@id,'TabBarItem')]/a[text()='SEO Metadata']`,
@@ -14,15 +14,15 @@ const XPATH = {
 class TestMetadataStepForm extends Page {
 
     get overrideTitleInput() {
-        return lib.FORM_VIEW + XPATH.metadataTitleInputView + lib.TEXT_INPUT;
+        return COMMON.INPUTS.FORM_RENDERER_DATA_COMPONENT + XPATH.metadataTitleInputView + COMMON.INPUTS.TEXT;
     }
 
     get overrideDescriptionTextArea() {
-        return lib.FORM_VIEW + XPATH.metadataDescriptionInputView + lib.TEXT_AREA;
+        return COMMON.INPUTS.FORM_RENDERER_DATA_COMPONENT + XPATH.metadataDescriptionInputView + COMMON.INPUTS.TEXTAREA;
     }
 
     get descriptionValidationRecording() {
-        return XPATH.metadataDescriptionInputView + lib.INPUT_VALIDATION_VIEW;
+        return XPATH.metadataDescriptionInputView + COMMON.INPUTS.VALIDATION_RECORDING;
     }
 
     type(metadata) {

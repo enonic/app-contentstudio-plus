@@ -11,7 +11,7 @@ const ContentWizardPanel = require('../page_objects/wizardpanel/content.wizard.p
 const PublishReportWidget = require('../page_objects/details_panel/publish.report.widget');
 const ContentPublishDialog = require('../page_objects/content.publish.dialog');
 
-describe.skip('publish.report.widget.spec: tests for publish report widget', function () {
+describe(`publish.report.widget.spec: tests for 'Publish report' widget - 'Generate' button, date range inputs and validation messages`, function () {
     this.timeout(appConst.SUITE_TIMEOUT);
     // set up the standalone mode if WDIO-mode is not used:
     if (typeof browser === 'undefined') {
@@ -24,14 +24,14 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
     const INVALID_DATE = '2050-111-27';
     const DATE_IN_PAST = '2010-11-27';
 
-    it(`Precondition: new folder should be added`,
+    it(`Precondition: new 'Ready for publishing' folder should be added`,
         async () => {
             let displayName1 = appConst.generateRandomName('folder');
             FOLDER1 = contentBuilder.buildFolder(displayName1);
-            await studioUtils.doAddReadyFolder(FOLDER1);
+            await studioUtils.doAddReadyFolderByApi(FOLDER1);
         });
 
-    it(`GIVEN existing New-folder has been opened WHEN 'Publish report' widget has been opened THEN 'Generate' button should not be displayed`,
+    it(`GIVEN folder that has never been published is opened in the wizard WHEN 'Publish report' widget has been opened THEN 'Generate' button, 'From' and 'To' date inputs should not be displayed`,
         async () => {
             let contentWizard = new ContentWizardPanel();
             let publishReportWidget = new PublishReportWidget();
@@ -47,7 +47,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             await publishReportWidget.waitForFromDateInputNotDisplayed();
         });
 
-    it(`GIVEN existing folder has been published in the wizard WHEN 'Publish report' widget has been opened THEN 'Generate' button should be enabled`,
+    it(`GIVEN existing folder has been published in the wizard WHEN 'Publish report' widget has been opened THEN 'Generate' button should be enabled AND the current date should be displayed in 'From' and 'To' inputs`,
         async () => {
             let contentWizard = new ContentWizardPanel();
             let publishReportWidget = new PublishReportWidget();
@@ -73,7 +73,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             assert.equal(actualToDate, CURRENT_DATE, "Expected date should be in To-input");
         });
 
-    it(`GIVEN 'Publish report' widget has been opened WHEN a date in future has been typed in the 'From' input THEN 'Generate' button gets disabled`,
+    it(`GIVEN 'Publish report' widget is opened for the published folder WHEN a date in the future has been typed in the 'From' input THEN 'Generate' button gets disabled AND 'The start date must be before the end date' message should be displayed`,
         async () => {
             let contentWizard = new ContentWizardPanel();
             let publishReportWidget = new PublishReportWidget();
@@ -91,7 +91,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             assert.equal(actualMessage, 'The start date must be before the end date', "Expected validation message should appears in the widget");
         });
 
-    it(`GIVEN 'Publish report' widget has been opened WHEN invalid date has been typed in the 'From' input THEN 'Generate' button gets disabled`,
+    it(`GIVEN 'Publish report' widget is opened for the published folder WHEN a date in invalid format has been typed in the 'From' input THEN 'Generate' button gets disabled AND 'Invalid date' message should be displayed`,
         async () => {
             let contentWizard = new ContentWizardPanel();
             let publishReportWidget = new PublishReportWidget();
@@ -100,7 +100,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             // 2. Open 'Publish Report' widget:
             await contentWizard.openPublishingReportWidget();
             await publishReportWidget.waitForWidgetLoaded();
-            // 3. Enter an invalid date in the future:
+            // 3. Enter a date in invalid format:
             await publishReportWidget.typeInFromDateInput(INVALID_DATE);
             // 4. Verify that 'Generate' button gets disabled:
             await publishReportWidget.waitForGenerateButtonDisabled();
@@ -109,7 +109,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             assert.equal(actualMessage, 'Invalid date', "Expected validation message should appears in the widget");
         });
 
-    it(`GIVEN 'Publish report' widget has been opened WHEN date in the past has been typed in the 'From' input THEN 'Generate' button gets disabled`,
+    it(`GIVEN 'Publish report' widget is opened for the published folder WHEN a date before the first publication has been typed in the 'From' input THEN 'Generate' button gets disabled AND 'There were no publications before' message should be displayed`,
         async () => {
             let contentWizard = new ContentWizardPanel();
             let publishReportWidget = new PublishReportWidget();
@@ -118,7 +118,7 @@ describe.skip('publish.report.widget.spec: tests for publish report widget', fun
             // 2. Open 'Publish Report' widget:
             await contentWizard.openPublishingReportWidget();
             await publishReportWidget.waitForWidgetLoaded();
-            // 3. Enter an invalid date in the future:
+            // 3. Enter a date in the past, before the first publication:
             await publishReportWidget.typeInFromDateInput(DATE_IN_PAST);
             // 4. Verify that 'Generate' button gets disabled:
             await publishReportWidget.waitForGenerateButtonDisabled();

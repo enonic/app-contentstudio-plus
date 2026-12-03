@@ -13,7 +13,7 @@ const ArchiveRestoreDialog = require('../page_objects/archive/archive.restore.di
 const ArchiveDeleteDialog = require('../page_objects/archive/archive.delete.dialog');
 const ArchiveFilterPanel = require('../page_objects/archive/archive.filter.panel');
 
-describe('archive.restore.content.dependant.items.spec: tests for archive/restore folder with children', function () {
+describe('archive.restore.content.dependant.items.spec: tests for archiving and restoring a folder with child items, Archive filter panel', function () {
     this.timeout(appConst.SUITE_TIMEOUT);
     // setup standalone mode if WDIO is not defined:
     if (typeof browser === 'undefined') {
@@ -28,7 +28,7 @@ describe('archive.restore.content.dependant.items.spec: tests for archive/restor
     const ITEMS_TO_ARCHIVE = 12;
     const NUMBER_DEPENDANT_ITEMS = 11;
 
-    it(`WHEN 'Delete from Archive' dialog is opened THEN expected dependent items should be present in the dialog`,
+    it(`GIVEN folder with 11 child items has been archived WHEN 'Delete from Archive' dialog has been opened for the folder THEN 11 dependent items should be displayed in the dialog`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             let deleteContentDialog = new DeleteContentDialog();
@@ -60,7 +60,7 @@ describe('archive.restore.content.dependant.items.spec: tests for archive/restor
             assert.equal(result.length, NUMBER_DEPENDANT_ITEMS, 'Expected number of dependent items should be present in the dialog');
         });
 
-    it(`'Filter Panel' has been opened WHEN 'Executable' checkbox has been clicked THEN '4 results' should be displayed in the panel`,
+    it(`GIVEN Filter Panel is opened in Archive WHEN 'Executable' checkbox has been clicked THEN '4 results' should be displayed AND the grid returns to the initial state after clicking on 'Clear'`,
         async () => {
             let archiveBrowsePanel = new ArchiveBrowsePanel();
             let archiveFilterPanel = new ArchiveFilterPanel();
@@ -87,7 +87,7 @@ describe('archive.restore.content.dependant.items.spec: tests for archive/restor
             assert.ok(result2.includes(FOLDER_DISPLAY_NAME), 'Expected item should be present in the grid');
         });
 
-    it(`WHEN Filter Panel is opened THEN 'Archived By' aggregation group should be present`,
+    it(`GIVEN Filter Panel is opened in Archive WHEN 'Me' checkbox has been clicked in 'Archived By' aggregation group THEN the checkbox gets selected`,
         async () => {
             let archiveBrowsePanel = new ArchiveBrowsePanel();
             let archiveFilterPanel = new ArchiveFilterPanel();
@@ -108,7 +108,7 @@ describe('archive.restore.content.dependant.items.spec: tests for archive/restor
             assert.ok(isSelected, 'Archived By checkbox should be selected');
         });
 
-    it(`GIVEN Filter Panel is opened WHEN content name has been typed in the search input THEN '1 results' should appear in the filter panel`,
+    it(`GIVEN Filter Panel is opened in Archive WHEN display name has been typed in the search input THEN '1 results' and the single item should be displayed AND the grid returns to the initial state after clicking on 'Clear'`,
         async () => {
             let archiveBrowsePanel = new ArchiveBrowsePanel();
             let archiveFilterPanel = new ArchiveFilterPanel();
@@ -136,7 +136,7 @@ describe('archive.restore.content.dependant.items.spec: tests for archive/restor
             assert.ok(result.includes(FOLDER_DISPLAY_NAME), 'Expected item should be present in the grid');
         });
 
-    it(`GIVEN existing folder is archived WHEN 'Restore from Archive' dialog is opened THEN expected dependent items should be present in the dialog`,
+    it(`GIVEN 'Restore from Archive' dialog is opened for the archived folder AND 11 dependent items are displayed WHEN the restoring has been confirmed THEN the folder should be displayed in Content Browse Panel`,
         async () => {
             let archiveBrowsePanel = new ArchiveBrowsePanel();
             let confirmValueDialog = new ConfirmValueDialog();

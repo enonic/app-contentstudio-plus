@@ -20,14 +20,16 @@ const XPATH = {
 
 class ImageSelectorForm extends BaseSelectorForm {
 
+    get imageSelectorDropdown() {
+        return new ImageSelectorDropdown(XPATH.container);
+    }
+
     get optionsFilterInput() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return imageSelectorDropdown.optionsFilterInput();
+        return this.imageSelectorDropdown.optionsFilterInput();
     }
 
     async waitForOptionFilterInputDisplayed() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.waitForOptionFilterInputDisplayed();
+        return await this.imageSelectorDropdown.waitForOptionFilterInputDisplayed();
     }
 
     get uploaderButton() {
@@ -47,8 +49,7 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async clickOnDropdownHandle() {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.clickOnDropdownHandle();
+            await this.imageSelectorDropdown.clickOnDropdownHandle();
             return await this.pause(500);
         } catch (err) {
             await this.handleError('Image selector -  clicked on dropdown handle', 'err_img_sel_dropdown_handle', err);
@@ -63,29 +64,24 @@ class ImageSelectorForm extends BaseSelectorForm {
     }
 
     async clickOnModeTogglerButton() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.clickOnModeTogglerButton();
+        await this.imageSelectorDropdown.clickOnModeTogglerButton();
         return await this.pause(1000);
     }
 
     async getTreeModeContentStatus(displayName) {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.getTreeModeContentStatus(displayName)
+        return await this.imageSelectorDropdown.getTreeModeContentStatus(displayName)
     }
 
     async getImagesStatusInOptions(displayName) {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.getImagesStatusInOptions(displayName)
+        return await this.imageSelectorDropdown.getImagesStatusInOptions(displayName)
     }
 
     async getFlatModeOptionImageNames() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.getOptionsDisplayNameInFlatMode();
+        return await this.imageSelectorDropdown.getOptionsDisplayNameInFlatMode();
     }
 
     async getImageItemsPathsInFlatMode() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.getImageItemsPathsInFlatMode();
+        return await this.imageSelectorDropdown.getImageItemsPathsInFlatMode();
     }
 
     selectImages(imgNames) {
@@ -96,31 +92,16 @@ class ImageSelectorForm extends BaseSelectorForm {
         return result;
     }
 
-    async clickOnDropDownHandleAndSelectImages(numberImages) {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        // 1. Click on the dropdown-handler and expand the selector:
-        await this.clickOnDropdownHandle();
-        await this.pause(700);
-        // 2. Select a number of images:
-        await imageSelectorDropdown.clickOnImagesInDropdownList(numberImages);
-        // 3. Click on "OK" and apply the selection:
-        await imageSelectorDropdown.clickOnApplySelectionButton();
-        return await this.pause(1000);
-    }
-
     // Click on Apply button:
     async clickOnApplyButton() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.clickOnApplySelectionButton();
+        return await this.imageSelectorDropdown.clickOnApplySelectionButton();
     }
 
     // Do filter an image then click the option ('Apply' button does not appear in this case):
     async filterOptionsAndSelectImage(displayName) {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            //await this.typeTextInInput(this.optionsFilterInput, displayName);
-            await imageSelectorDropdown.doFilterItem(displayName);
-            return await imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
+            await this.imageSelectorDropdown.doFilterItem(displayName);
+            return await this.imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
         } catch (err) {
             await this.handleError('Image -Selector , tried to click on filtered option', 'err_img_selector_option', err)
         }
@@ -128,10 +109,9 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async filterOptionsSelectImageAndClickOnApply(displayName) {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.doFilterItem(displayName);
-            await imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
-            return await imageSelectorDropdown.clickOnApplySelectionButton(displayName);
+            await this.imageSelectorDropdown.doFilterItem(displayName);
+            await this.imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
+            return await this.imageSelectorDropdown.clickOnApplySelectionButton(displayName);
         } catch (err) {
             await this.handleError('Image -Selector , tried to select the filtered option', 'err_img_selector_option', err);
         }
@@ -152,18 +132,11 @@ class ImageSelectorForm extends BaseSelectorForm {
     }
 
     async waitForUploaderButtonEnabled() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.waitForUploadButtonEnabled();
-    }
-
-    async waitForUploaderButtonDisabled() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.waitForUploadButtonDisabled();
+        await this.imageSelectorDropdown.waitForUploadButtonEnabled();
     }
 
     async waitForUploaderButtonDisplayed() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.waitForUploadButtonDisplayed();
+        await this.imageSelectorDropdown.waitForUploadButtonDisplayed();
     }
 
     async waitForUploaderButtonNotDisplayed() {
@@ -183,20 +156,18 @@ class ImageSelectorForm extends BaseSelectorForm {
     }
 
     async selectOptionByImagePath(imagePath, imageDisplayName) {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.doFilterItem(imagePath);
+        await this.imageSelectorDropdown.doFilterItem(imagePath);
         // 2. Wait for the required option is displayed then click on it:
-        await imageSelectorDropdown.clickOnOptionByDisplayName(imageDisplayName);
+        await this.imageSelectorDropdown.clickOnOptionByDisplayName(imageDisplayName);
         // 3. Click on 'OK' button:
-        await imageSelectorDropdown.clickOnApplySelectionButton();
-        return await imageSelectorDropdown.pause(300);
+        await this.imageSelectorDropdown.clickOnApplySelectionButton();
+        return await this.imageSelectorDropdown.pause(300);
     }
 
     async expandDropdownAndClickOnImage(displayName) {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.clickOnDropdownHandle();
-            await imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
+            await this.imageSelectorDropdown.clickOnDropdownHandle();
+            await this.imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
         } catch (err) {
             await this.handleError('Tried to click on the option in the expanded dropdown', 'err_img_selector_option', err);
         }
@@ -281,15 +252,13 @@ class ImageSelectorForm extends BaseSelectorForm {
     }
 
     async clickOnExpanderIconInOptionsList(displayName) {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        await imageSelectorDropdown.clickOnExpanderIconInOptionsList(displayName);
-        await imageSelectorDropdown.pause(300);
+        await this.imageSelectorDropdown.clickOnExpanderIconInOptionsList(displayName);
+        await this.imageSelectorDropdown.pause(300);
     }
 
     async waitForToggleIconNotDisplayed() {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.waitForToggleIconNotDisplayed();
+            await this.imageSelectorDropdown.waitForToggleIconNotDisplayed();
         } catch (err) {
             await this.handleError('Image Selector - toggle icon should not be displayed', 'err_img_selector_toggle_icon', err);
         }
@@ -297,8 +266,7 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async waitForToggleIconDisplayed() {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown();
-            await imageSelectorDropdown.waitForToggleIconDisplayed(XPATH.container);
+            await this.imageSelectorDropdown.waitForToggleIconDisplayed('');
         } catch (err) {
             let screenshot = await this.saveScreenshotUniqueName('err_img_selector_toggle_icon');
             throw new Error(`Image Selector - toggle icon should be displayed!  screenshot: ${screenshot} ` + err);
@@ -307,8 +275,7 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async clickOnImageOptionInTreeMode(displayName) {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.clickOnImageInDropdownListTreeMode(displayName);
+            await this.imageSelectorDropdown.clickOnImageInDropdownListTreeMode(displayName);
         } catch (err) {
             await this.handleError('Tried to click on the option in the expanded dropdown in tree mode',
                 'err_img_selector_option_tree_mode', err);
@@ -317,8 +284,7 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async clickOnOptionByDisplayName(displayName) {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
+            await this.imageSelectorDropdown.clickOnOptionByDisplayName(displayName);
         } catch (err) {
             await this.handleError('ImageSelector - Tried to click on the option in filtered dropdown', 'err_img_selector_option', err);
         }
@@ -326,16 +292,14 @@ class ImageSelectorForm extends BaseSelectorForm {
 
     async clickOnApplySelectionButton() {
         try {
-            let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-            await imageSelectorDropdown.clickOnApplySelectionButton();
+            await this.imageSelectorDropdown.clickOnApplySelectionButton();
         } catch (err) {
             await this.handleError('Tried to click on Apply button in Image Selector dropdown', 'err_img_selector_apply_btn', err);
         }
     }
 
     async getTreeModeOptionDisplayNames() {
-        let imageSelectorDropdown = new ImageSelectorDropdown(XPATH.container);
-        return await imageSelectorDropdown.getOptionsDisplayNameInTreeMode();
+        return await this.imageSelectorDropdown.getOptionsDisplayNameInTreeMode();
     }
 }
 

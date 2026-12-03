@@ -158,6 +158,7 @@ describe('folder.variants.spec - tests for Create Variant modal dialog', functio
 
     it("GIVEN variant has been selected WHEN 'Duplicate' button in the current expanded variant-item has been clicked THEN new variant content should be loaded in the new tab",
         async () => {
+            let contentBrowsePanel = new ContentBrowsePanel();
             let contentWizardPanel = new ContentWizardPanel();
             let duplicateVariantDialog = new DuplicateVariantDialog();
             // 1. Select the folder and open Variants widget:
@@ -179,10 +180,10 @@ describe('folder.variants.spec - tests for Create Variant modal dialog', functio
             assert.ok(path.includes('variant'),'New variant should be loaded in the wizard panel');
             // 6. Verify notification messages
             //let varCreated = appConst.variantCreated(FOLDER_NAME);
-            //let varDuplicated = appConst.itemDuplicated(VARIANT_NAME_1);
-           // let messages = await contentBrowsePanel.waitForNotificationMessages();
+            let varDuplicated = appConst.itemDuplicated(VARIANT_NAME_1);
+            let messages = await contentBrowsePanel.waitForNotificationMessages();
             //assert.ok(messages.includes(varCreated), 'Variant has been created - this message should appear');
-           // assert.ok(messages.includes(varDuplicated), 'Item is duplicated - this message should appear');
+            //assert.ok(messages.includes(varDuplicated), 'Item is duplicated - this message should appear');
         });
 
     it("GIVEN folder with 2 variants has been filtered WHEN expander icon has been clicked THEN expected variants with icon should be displayed",

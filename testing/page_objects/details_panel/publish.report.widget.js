@@ -46,34 +46,44 @@ class PublishReportWidget extends Page {
         }
     }
 
-    async waitForValidationMessageDisplayed() {
-        const host = await this.getShadowHost();
-        const viewer = await host.shadow$(selectors.validationMessage);
-        return await viewer.waitForDisplayed({timeout: appConst.mediumTimeout});
-    }
-
-    async waitForValidationMessageNotDisplayed() {
-        const host = await this.getShadowHost();
-        const viewer = await host.shadow$(selectors.validationMessage);
-        return await viewer.waitForDisplayed({timeout: appConst.mediumTimeout, reverse: true});
-    }
-
-    async getValidationMessage() {
-        const host = await this.getShadowHost();
-        const viewer = await host.shadow$(selectors.validationMessage);
-        await viewer.waitForDisplayed({timeout: appConst.mediumTimeout});
-        return await viewer.getText();
-    }
-
-    // Returns the text of all validation messages: the date-range message and the messages of both date inputs
+    // Returns the text of all displayed validation messages: the messages of both date inputs and the date-range message.
+    // Each date input keeps an empty 'text-error' container for its own message, so only the elements with a text are messages
     async getValidationMessages() {
         const host = await this.getShadowHost();
         const viewers = await host.shadow$$(selectors.validationMessage);
         const result = [];
         for (const viewer of viewers) {
-            result.push(await viewer.getText());
+            const text = (await viewer.getText()).trim();
+            if (text.length > 0) {
+                result.push(text);
+            }
         }
         return result;
+    }
+
+    async waitForValidationMessageDisplayed() {
+        try {
+            await this.getBrowser().waitUntil(async () => (await this.getValidationMessages()).length > 0,
+                {timeout: appConst.mediumTimeout, timeoutMsg: 'Validation message is not displayed in the widget'});
+        } catch (err) {
+            await this.handleError('Publish report Widget - validation message should be displayed', 'err_publish_report_validation', err);
+        }
+    }
+
+    async waitForValidationMessageNotDisplayed() {
+        try {
+            await this.getBrowser().waitUntil(async () => (await this.getValidationMessages()).length === 0,
+                {timeout: appConst.mediumTimeout, timeoutMsg: 'Validation message is still displayed in the widget'});
+        } catch (err) {
+            await this.handleError('Publish report Widget - validation message should not be displayed', 'err_publish_report_validation', err);
+        }
+    }
+
+    // Returns the first displayed validation message: the invalid-format message of a date input or the date-range message
+    async getValidationMessage() {
+        await this.waitForValidationMessageDisplayed();
+        const messages = await this.getValidationMessages();
+        return messages[0];
     }
 
     // 'Content has never been published' message, it is displayed instead of the date range and 'Generate' button

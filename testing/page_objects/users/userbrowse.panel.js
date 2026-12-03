@@ -3,7 +3,7 @@
  */
 const Page = require('../page');
 const ConfirmationDialog = require('../confirmation.dialog');
-const lib = require('../../libs/elements');
+const {TREE_GRID, DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const PrincipalFilterPanel = require('./principal.filter.panel');
 
@@ -21,12 +21,12 @@ const xpath = {
     rowByDisplayName:
         displayName => `//div[contains(@id,'NamesView') and child::h6[contains(@class,'main-name') and contains(.,'${displayName}')]]`,
     checkboxByName: function (name) {
-        return `${lib.itemByName(name)}` +
+        return `${TREE_GRID.itemByName(name)}` +
                `/ancestor::div[contains(@class,'slick-row')]/div[contains(@class,'slick-cell-checkboxsel')]/label`
     },
 
     checkboxByDisplayName: function (displayName) {
-        return `${lib.itemByDisplayName(displayName)}` +
+        return `${TREE_GRID.itemByDisplayName(displayName)}` +
                `/ancestor::div[contains(@class,'slick-row')]/div[contains(@class,'slick-cell-checkboxsel')]/label`
     },
 
@@ -63,7 +63,6 @@ class UserBrowsePanel extends Page {
     get editButton() {
         return `${xpath.toolbar}/*[contains(@id, 'ActionButton') and child::span[text()='Edit']]`;
     }
-
 
     get deleteButton() {
         return `${xpath.toolbar}/*[contains(@id, 'ActionButton') and child::span[text()='Delete']]`;
@@ -257,7 +256,7 @@ class UserBrowsePanel extends Page {
     }
 
     getGridItemDisplayNames() {
-        let selector = xpath.container + lib.SLICK_ROW + lib.H6_DISPLAY_NAME;
+        let selector = xpath.container + TREE_GRID.VIRTUALIZED_TREE_ROW + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         return this.getTextInElements(selector);
     }
 

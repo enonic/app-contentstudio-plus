@@ -2,7 +2,6 @@
  * Created on 28/02/2020.
  */
 const BaseVersionsWidget = require('../../details_panel/base.versions.widget');
-
 const XPATH = {
     widget: "//div[contains(@id,'ContentBrowsePanel')]//div[contains(@id,'VersionHistoryView')]",
     versionsList: "//ul[contains(@id,'VersionHistoryList')]",
@@ -19,6 +18,11 @@ const XPATH = {
 };
 
 class BrowseVersionsWidget extends BaseVersionsWidget {
+
+    constructor() {
+        super();
+        this._parentElement = "//div[contains(@id,'ContentBrowsePanel')]";
+    }
 
     get versionsWidget() {
         return XPATH.widget;

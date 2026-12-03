@@ -12,7 +12,7 @@ const appConst = require('../libs/app_const');
 const ConfirmValueDialog = require('../page_objects/confirm.value.dialog');
 const ContentPublishDialog = require('../page_objects/content.publish.dialog');
 
-describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the widget', function () {
+describe('layers.content.tree.widget.spec - tests for Layers widget: tree of layers, Open and Edit buttons, content status in layer items', function () {
     this.timeout(appConst.SUITE_TIMEOUT);
     // setup standalone mode if WDIO is not defined:
     if (typeof browser === 'undefined') {
@@ -23,7 +23,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
     const LAYER1_DISPLAY_NAME = studioUtils.generateRandomName('layer');
     const LAYER2_DISPLAY_NAME = studioUtils.generateRandomName('layer');
 
-    it('Preconditions: new project with folder should be added',
+    it('Precondition: new project with a folder should be added',
         async () => {
             //1. Navigate to Settings Panel and save new project:
             await projectUtils.saveTestProject({
@@ -37,7 +37,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await studioUtils.doAddFolder(folder);
         });
 
-    it('Precondition 1 - the first layer(En) should be added in Default project',
+    it('Precondition: the first layer (En) should be added in the new project',
         async () => {
             let settingsBrowsePanel = new SettingsBrowsePanel();
             //1.Select 'Default' project and open wizard for new layer:
@@ -48,7 +48,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await settingsBrowsePanel.waitForNotificationMessage();
         });
 
-    it('Precondition 2 - the second layer(Norsk no) should be added in the just created layer',
+    it('Precondition: the second layer (Norsk no) should be added in the first layer',
         async () => {
             let settingsBrowsePanel = new SettingsBrowsePanel();
             let layer = projectUtils.buildLayer(LAYER1_DISPLAY_NAME, appConst.LANGUAGES.NORSK_NO, appConst.PROJECT_ACCESS_MODE.PUBLIC, null,
@@ -58,7 +58,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await settingsBrowsePanel.waitForNotificationMessage();
         });
 
-    it(`GIVEN existing folder is selected in the layer WHEN Layers widget has been opened THEN 3 layers should be displayed`,
+    it(`GIVEN inherited folder is selected in the first layer WHEN Layers widget has been opened THEN the parent project and its 2 layers should be displayed in the widget`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             await studioUtils.switchToContentMode();
@@ -77,7 +77,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             assert.equal(layers[2], LAYER2_DISPLAY_NAME, 'The second layer should be present in the tree layers');
         });
 
-    it(`GIVEN layer1 context is selected WHEN inherited folder has been selected AND parent project item has been clicked in the widget THEN 'Open' button gets visible in the widget`,
+    it(`GIVEN inherited folder is selected in the first layer AND Layers widget is opened WHEN the parent project item has been clicked in the widget THEN 'Open' button gets enabled in the parent project item`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             await studioUtils.switchToContentMode();
@@ -92,7 +92,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await browseLayersWidget.waitForOpenButtonEnabled(PROJECT_DISPLAY_NAME);
         });
 
-    it(`GIVEN layer1 context is selected WHEN inherited folder has been selected THEN layer-item for the current layer gets expanded in the widgets AND 'Localise' button gets visible for the layer-item`,
+    it(`GIVEN inherited folder is selected in the first layer WHEN Layers widget has been opened THEN 'Edit' button should be enabled in the current layer item`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             await studioUtils.switchToContentMode();
@@ -102,11 +102,11 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await studioUtils.findAndSelectItem(TEST_FOLDER_DISPLAY_NAME);
             let browseLayersWidget = await studioUtils.openLayersWidgetInBrowsePanel();
             await studioUtils.saveScreenshot('layers_tree_widget_3');
-            // 3. Verify that 'Localize' button should be displayed after selecting the folder in the current layer's context:
-            await browseLayersWidget.waitForLocalizeButtonEnabled(LAYER1_DISPLAY_NAME);
+            // 3. Verify that 'Edit' button should be displayed after selecting the folder in the current layer's context:
+            await browseLayersWidget.waitForEditButtonEnabled(LAYER1_DISPLAY_NAME);
         });
 
-    it(`WHEN layer1 context is selected AND inherited content has been published THEN only inherited content should be displayed as published in the widget`,
+    it(`GIVEN inherited folder has been published in the first layer WHEN Layers widget has been opened THEN 'Online' status should be displayed in the layer item AND 'New' status should be displayed in the parent project item`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             let contentPublishDialog = new ContentPublishDialog();
@@ -115,21 +115,22 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await contentBrowsePanel.selectContext(LAYER1_DISPLAY_NAME);
             // 2. Publish  the inherited content:
             await studioUtils.findAndSelectItem(TEST_FOLDER_DISPLAY_NAME);
-            await contentBrowsePanel.clickOnMarkAsReadyButton();
+            await contentBrowsePanel.clickOnPublishButton();
             await contentPublishDialog.waitForDialogOpened();
+            await contentPublishDialog.clickOnMarkAsReadyButton();
             await contentPublishDialog.clickOnPublishNowButton();
             await contentBrowsePanel.waitForNotificationMessage();
             // 3. open Layers widget:
             let browseLayersWidget = await studioUtils.openLayersWidgetInBrowsePanel();
-            // 4. Verify that 'Published' status should be displayed for the inherited content in the layer-item:
+            // 4. Verify that 'Online' status should be displayed for the inherited content in the layer-item:
             let actualStatus = await browseLayersWidget.getContentStatus(LAYER1_DISPLAY_NAME);
-            assert.equal(actualStatus, 'Published', `'Published' status should be displayed for inherited content in layer-item`);
+            assert.equal(actualStatus, 'Online', `'Online' status should be displayed for inherited content in layer-item`);
             // 5. Verify that 'New' status should be displayed for the content in parent project-item:
             let actualStatusParent = await browseLayersWidget.getContentStatus(PROJECT_DISPLAY_NAME);
-            assert.equal(actualStatusParent, 'New', `'New' status should be displayed for content in parent project-item`);
+            assert.equal(actualStatusParent, 'Offline', `'Offline' status should be displayed for content in parent project-item`);
         });
 
-    it(`GIVEN the local copy of inherited folder is selected WHEN Layers widget has been opened THEN 2 layer-items should be displayed in the widget AND current layer should be selected in the widget AND 'Edit' button should be visible`,
+    it(`GIVEN inherited folder has been duplicated in the first layer AND the local copy is selected WHEN Layers widget has been opened THEN 2 layer items should be displayed in the widget AND 'Edit' button should be enabled in the current layer item`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             await studioUtils.switchToContentMode();
@@ -151,7 +152,7 @@ describe.skip('layers.content.tree.widget.spec - tests for Layers  Tree  in the 
             await browseLayersWidget.waitForEditButtonEnabled(LAYER1_DISPLAY_NAME);
         });
 
-    it('WHEN children layers have been sequentially removed THEN parent project can be deleted',
+    it('WHEN the second layer and then the first layer have been deleted THEN notification message should appear after each deleting',
         async () => {
             let settingsBrowsePanel = new SettingsBrowsePanel();
             let confirmValueDialog = new ConfirmValueDialog();

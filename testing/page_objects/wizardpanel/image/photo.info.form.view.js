@@ -2,7 +2,6 @@
  * Created on 23.09.2021
  */
 const Page = require('../../page');
-const lib = require('../../../libs/elements');
 const appConst = require('../../../libs/app_const');
 
 const XPATH = {
@@ -26,11 +25,10 @@ const XPATH = {
     shutterTimeInput: "//input[contains(@name,'shutterTime')]",
     autoFlashCompensationInput: "//input[contains(@name,'autoFlashCompensation')]",
     meteringModeInput: "//input[contains(@name,'meteringMode')]",
-    focusDistanceInput: "//input[contains(@name,'focusDistance')]"
+    focusDistanceInput: "//input[contains(@name,'focusDistance')]",
 };
 
 class ImagePhotoInfoForm extends Page {
-
     get lensInput() {
         return XPATH.container + XPATH.lensInput;
     }
@@ -87,10 +85,6 @@ class ImagePhotoInfoForm extends Page {
         return XPATH.container + XPATH.autoFlashCompensationInput;
     }
 
-    get autoFlashCompensationInput() {
-        return XPATH.container + XPATH.autoFlashCompensationInput;
-    }
-
     get shutterTimeInput() {
         return XPATH.container + XPATH.shutterTimeInput;
     }
@@ -116,15 +110,11 @@ class ImagePhotoInfoForm extends Page {
     }
 
     get focusDistance() {
-        return XPATH.container + XPATH.focudistanceInput;
+        return XPATH.container + XPATH.focusDistanceInput;
     }
 
     waitForShutterTimeInputDisplayed() {
         return this.waitForElementDisplayed(this.shutterTimeInput, appConst.mediumTimeout);
-    }
-
-    waitForAutoFlashCompensationInputDisplayed() {
-        return this.waitForElementDisplayed(this.autoFlashCompensationInput, appConst.mediumTimeout);
     }
 
     waitForLensInputDisplayed() {
@@ -199,7 +189,6 @@ class ImagePhotoInfoForm extends Page {
         return this.waitForElementDisplayed(this.focusDistanceInput, appConst.mediumTimeout);
     }
 
-
     async typeMake(text) {
         await this.waitForMakeInputDisplayed();
         await this.typeTextInInput(this.makeInput, text);
@@ -224,5 +213,3 @@ class ImagePhotoInfoForm extends Page {
 }
 
 module.exports = ImagePhotoInfoForm;
-
-

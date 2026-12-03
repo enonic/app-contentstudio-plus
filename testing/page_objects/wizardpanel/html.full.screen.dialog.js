@@ -1,15 +1,13 @@
 const Page = require('../page');
-const {COMMON, BUTTONS} = require('../../libs/elements');
+const { COMMON, BUTTONS } = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const HtmlAreaForm = require('./htmlarea.form.panel');
-
 
 const xpath = {
     container: `//div[@data-component='FullscreenDialog']`,
 };
 
 class HtmlFullScreenDialog extends Page {
-
     get cancelButtonTop() {
         return xpath.container + BUTTONS.buttonAriaLabel('Close');
     }
@@ -83,7 +81,7 @@ class HtmlFullScreenDialog extends Page {
     }
 
     get unlinkButton() {
-        return xpath.container + COMMON.CKE.unlinkButton
+        return xpath.container + COMMON.CKE.unlinkButton;
     }
 
     get insertTableButton() {
@@ -106,18 +104,19 @@ class HtmlFullScreenDialog extends Page {
         return this.clickOnElement(this.cancelButtonTop);
     }
 
-    waitForDialogLoaded() {
-        return this.waitForElementDisplayed(xpath.container, appConst.mediumTimeout).catch(err => {
-            this.saveScreenshot('err_open_full_screen_dialog');
-            throw new Error('Full Screen Dialog must be opened!' + err);
-        });
+    async waitForDialogLoaded() {
+        try {
+            return await this.waitForElementDisplayed(xpath.container);
+        } catch (err) {
+            await this.handleError('Full Screen Dialog must be opened!', 'err_open_full_screen_dialog', err);
+        }
     }
 
     async waitForDialogClosed() {
         try {
-            return await this.waitForElementNotDisplayed(xpath.container, appConst.shortTimeout);
+            return await this.waitForElementNotDisplayed(xpath.container);
         } catch (err) {
-            throw new Error("Full Screen dialog should be closed!: " + err);
+            await this.handleError('Full Screen dialog should be closed!', 'err_close_full_screen_dialog', err);
         }
     }
 
@@ -160,17 +159,23 @@ class HtmlFullScreenDialog extends Page {
     }
 
     async waitForDecreaseIndentButtonDisabled() {
-        await this.getBrowser().waitUntil(async () => {
-            let attrClass = await this.getAttribute(this.decreaseIndentButton, 'class');
-            return attrClass.includes('cke_button_disabled');
-        }, {timeout: appConst.mediumTimeout, timeoutMsg: "Increase Indent button should be disabled "});
+        await this.getBrowser().waitUntil(
+            async () => {
+                let attrClass = await this.getAttribute(this.decreaseIndentButton, 'class');
+                return attrClass.includes('cke_button_disabled');
+            },
+            { timeout: appConst.mediumTimeout, timeoutMsg: 'Increase Indent button should be disabled ' },
+        );
     }
 
     async waitForDecreaseIndentButtonEnabled() {
-        await this.getBrowser().waitUntil(async () => {
-            let attrClass = await this.getAttribute(this.decreaseIndentButton, 'class');
-            return !attrClass.includes('cke_button_disabled');
-        }, {timeout: appConst.mediumTimeout, timeoutMsg: "Increase Indent button should be enabled "});
+        await this.getBrowser().waitUntil(
+            async () => {
+                let attrClass = await this.getAttribute(this.decreaseIndentButton, 'class');
+                return !attrClass.includes('cke_button_disabled');
+            },
+            { timeout: appConst.mediumTimeout, timeoutMsg: 'Increase Indent button should be enabled ' },
+        );
     }
 
     waitForIncreaseIndentButtonEnabled() {
@@ -207,6 +212,11 @@ class HtmlFullScreenDialog extends Page {
 
     waitForPasteModeButtonDisplayed() {
         return this.waitForElementDisplayed(this.pasteModeButton);
+    }
+
+    async clickOnPasteModeButton() {
+        await this.waitForPasteModeButtonDisplayed();
+        return await this.clickOnElement(this.pasteModeButton);
     }
 
     waitForSourceButtonDisplayed() {
@@ -257,6 +267,30 @@ class HtmlFullScreenDialog extends Page {
 
     clickOnIncreaseIndentButton() {
         return this.clickOnElement(this.increaseIndentButton);
+    }
+
+    async clickOnInsertAnchorButton() {
+        await this.waitForElementDisplayed(this.insertAnchorButton);
+        await this.clickOnElement(this.insertAnchorButton);
+        return await this.pause(300);
+    }
+
+    async clickOnInsertLinkButton() {
+        await this.waitForElementDisplayed(this.insertLinkButton);
+        await this.clickOnElement(this.insertLinkButton);
+        return await this.pause(300);
+    }
+
+    async clickOnInsertImageButton() {
+        await this.waitForElementDisplayed(this.insertImageButton);
+        await this.clickOnElement(this.insertImageButton);
+        return await this.pause(300);
+    }
+
+    async clickOnInsertSpecialCharactersButton() {
+        await this.waitForElementDisplayed(this.insertSpecialCharacterButton);
+        await this.clickOnElement(this.insertSpecialCharacterButton);
+        return await this.pause(300);
     }
 }
 
