@@ -40,6 +40,8 @@ const toCount = (value) => {
     return count > 0 ? Math.min(Math.floor(count), MAX_COUNT) : 0;
 };
 
+const runInProject = (project, callback) => contextLib.run({repository: REPO_PREFIX + project, branch: BRANCH}, callback);
+
 const runInArchive = (project, callback) => {
     return contextLib.run(
         {
@@ -62,4 +64,5 @@ exports.isProject = isProject;
 exports.isContentId = isContentId;
 exports.toStrings = toStrings;
 exports.toCount = toCount;
+exports.runInProject = runInProject;
 exports.runInArchive = runInArchive;

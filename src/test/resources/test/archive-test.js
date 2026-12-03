@@ -17,6 +17,7 @@ var contexts = [];
 var queries = [];
 var principalRequests = [];
 var queryResults = [];
+var versionRequests = [];
 
 assert.mock('/lib/xp/context', {
     run: function (context, callback) {
@@ -30,6 +31,44 @@ assert.mock('/lib/xp/content', {
     query: function (params) {
         queries.push(params);
         return queryResults.shift() || {total: 0, hits: [], aggregations: {}};
+    },
+    get: function (params) {
+        if (params.key === 'missing' || params.versionId === 'missing') {
+            return null;
+        }
+        if (params.versionId === 'broken') {
+            throw new Error('Blob record not found');
+        }
+        if (params.versionId) {
+            return {
+                _id: params.key,
+                displayName: 'Version ' + params.versionId,
+                publish: {from: '2026-01-02T10:00:00Z', first: '2026-01-01T10:00:00Z'}
+            };
+        }
+        return {_id: params.key, _path: '/my-content'};
+    },
+    getVersions: function (params) {
+        versionRequests.push(params);
+        if (params.key === 'damaged') {
+            return {
+                hits: [
+                    {versionId: 'v3', timestamp: '2026-01-03T10:00:00Z', actions: [{operation: 'content.publish', opTime: '2026-01-03T10:00:01Z'}]},
+                    {versionId: 'broken', timestamp: '2026-01-02T10:00:00Z', actions: [{operation: 'content.publish', opTime: '2026-01-02T10:00:01Z'}]},
+                    {versionId: 'missing', timestamp: '2026-01-01T10:00:00Z', actions: [{operation: 'content.publish', opTime: '2026-01-01T10:00:01Z'}]}
+                ]
+            };
+        }
+        return {
+            hits: [
+                {
+                    versionId: 'v2',
+                    timestamp: '2026-01-02T10:00:00Z',
+                    actions: [{operation: 'content.publish', opTime: '2026-01-02T10:00:01Z', user: 'user:system:su'}]
+                },
+                {versionId: 'v1', timestamp: '2026-01-01T10:00:00Z'}
+            ]
+        };
     },
     getType: function (name) {
         return TYPES[name] || null;
@@ -85,6 +124,7 @@ function reset(results) {
     contexts = [];
     queries = [];
     principalRequests = [];
+    versionRequests = [];
     queryResults = results || [];
 }
 
@@ -532,4 +572,70 @@ exports.testTaskIsReadByItsIdInThePath = function () {
     assert.assertEquals(404, archiveApi.get({path: api + '/task-3', params: {}}).status);
     assert.assertEquals(400, archiveApi.get({path: api, params: {}}).status);
     assert.assertEquals(400, archiveApi.get({path: api + '/', params: {}}).status);
+};
+
+exports.testAllVersionsAreReadWithPublishInfo = function () {
+    var result = get({project: 'myproject', versions: 'abc', archived: 'true'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals('no-store', result.headers['Cache-Control']);
+    assert.assertEquals('/my-content', result.body.path);
+    assert.assertJsonEquals([
+        {
+            id: 'v2',
+            timestamp: '2026-01-02T10:00:00Z',
+            publishInfo: {from: '2026-01-02T10:00:00Z', first: '2026-01-01T10:00:00Z'},
+            actions: [{operation: 'content.publish', opTime: '2026-01-02T10:00:01Z'}]
+        },
+        {id: 'v1', timestamp: '2026-01-01T10:00:00Z', publishInfo: null, actions: []}
+    ], result.body.contentVersions);
+
+    assert.assertEquals(1, versionRequests.length);
+    assert.assertEquals(-1, versionRequests[0].count);
+
+    assert.assertEquals('com.enonic.cms.myproject', contexts[0].repository);
+    assert.assertEquals(ARCHIVE_ROOT_PATH, contexts[0].attributes.contentRootPath);
+    assert.assertTrue(contexts[1].attributes === undefined);
+};
+
+exports.testUnreadableVersionIsLeftWithoutPublishInfo = function () {
+    var result = get({project: 'myproject', versions: 'damaged'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals(3, result.body.contentVersions.length);
+    assert.assertEquals('2026-01-02T10:00:00Z', result.body.contentVersions[0].publishInfo.from);
+    assert.assertTrue(result.body.contentVersions[1].publishInfo === null);
+    assert.assertTrue(result.body.contentVersions[2].publishInfo === null);
+    assert.assertEquals('content.publish', result.body.contentVersions[1].actions[0].operation);
+};
+
+exports.testVersionsOfLiveContentAreReadInContentRoot = function () {
+    get({project: 'myproject', versions: 'abc', archived: 'false'});
+
+    assert.assertTrue(contexts[0].attributes === undefined);
+};
+
+exports.testVersionsRejectInvalidParams = function () {
+    assert.assertEquals(400, get({versions: 'abc'}).status);
+    assert.assertEquals(400, get({project: 'myproject', versions: 'a b'}).status);
+    assert.assertEquals(400, get({project: '../other', versions: 'abc'}).status);
+    assert.assertEquals(404, get({project: 'myproject', versions: 'missing'}).status);
+};
+
+exports.testVersionContentIsReadInProject = function () {
+    var result = get({project: 'myproject', contentId: 'abc', version: 'v2'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals('Version v2', result.body.displayName);
+    assert.assertEquals('com.enonic.cms.myproject', contexts[0].repository);
+    assert.assertEquals('draft', contexts[0].branch);
+    assert.assertTrue(contexts[0].attributes === undefined);
+
+    assert.assertEquals(400, get({project: 'myproject', version: 'v2'}).status);
+    assert.assertEquals(400, get({project: 'myproject', contentId: 'abc', version: 'v 2'}).status);
+
+    var missing = get({project: 'myproject', contentId: 'abc', version: 'missing'});
+
+    assert.assertEquals(200, missing.status);
+    assert.assertTrue(missing.body === null);
 };
