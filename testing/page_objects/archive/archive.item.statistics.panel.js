@@ -6,13 +6,12 @@ const {BUTTONS} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 
 const XPATH = {
-    container: "//div[contains(@id,'ArchiveItemStatisticsPanel')]",
-    noPreviewMessageSpan: "//div[contains(@class,'no-preview-message')]//span",
+    container: "//div[@data-component='ArchivePreviewPanel']",
+    noPreviewMessageSpan: "//div[@data-component='ArchivePreviewMessage']//span",
     archiveItemPreviewToolbar: "//div[@aria-label='Preview toolbar']",
-    divEmulatorDropdown: "//div[contains(@id,'EmulatorDropdown')]",
     divPreviewWidgetDropdown: "//div[contains(@id,'PreviewModeDropdown')]",
     previewToolbarMenuItem: (optionName) => {
-        return `//div[contains(@id,'PreviewToolbar') and @role='menu']//div[@role='menuitemradio' and descendant::span[text()='${optionName}']]`
+        return `//div[contains(@id,'ArchivePreviewPanel') and @role='menu']//div[@role='menuitemradio' and descendant::span[text()='${optionName}']]`
     },
 };
 
@@ -20,10 +19,6 @@ class ArchiveItemStatisticsPanel extends Page {
 
     get liveViewFrame() {
         return XPATH.container + '//iframe';
-    }
-
-    get emulatorDropdown() {
-        return XPATH.container + XPATH.archiveItemPreviewToolbar + BUTTONS.buttonAriaLabel('Open emulator selector');
     }
 
     get previewWidgetDropdown() {
@@ -49,31 +44,6 @@ class ArchiveItemStatisticsPanel extends Page {
             throw new Error("Versions History Button is not displayed: " );
         }
         return await result[0].getText();
-    }
-
-    async getSelectedOptionInEmulatorDropdown() {
-        try {
-            let locator = this.emulatorDropdown + '/span';
-            await this.waitForElementDisplayed(locator);
-            return await this.getText(locator);
-        } catch (err) {
-            await this.handleError(`Tried to get the selected option in Emulator dropdown.`, 'err_emulator_dropdown', err);
-        }
-    }
-
-    // Expands the emulator menu:
-    async clickOnEmulatorDropdown() {
-        await this.waitForElementDisplayed(this.emulatorDropdown);
-        return await this.clickOnElement(this.emulatorDropdown);
-    }
-
-    // Expands the emulator menu and clicks on a list-item by its name
-    async selectOptionInEmulatorDropdown(optionName) {
-        let optionSelector = XPATH.previewToolbarMenuItem(optionName);
-        await this.waitForElementDisplayed(this.emulatorDropdown);
-        await this.clickOnElement(this.emulatorDropdown);
-        await this.waitForElementDisplayed(optionSelector);
-        return await this.clickOnElement(optionSelector);
     }
 
     // Gets the selected option in the 'Preview dropdown' Auto, Media, etc.
@@ -124,7 +94,7 @@ class ArchiveItemStatisticsPanel extends Page {
     async waitForImageElementDisplayed() {
         try {
             let locator = "//img";
-            await this.switchToFrame(XPATH.container + "//iframe[@class='image']");
+            await this.switchToFrame(XPATH.container + "//iframe[@data-media-type='image']");
             return await this.waitForElementDisplayed(locator);
         } catch (err) {
             await this.handleError(`Item Statistics - Image element - should be displayed`, 'err_image_element_displayed', err);

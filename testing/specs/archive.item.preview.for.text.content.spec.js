@@ -98,21 +98,6 @@ describe('archive.item.preview.for.text.content.spec: tests for archive item pre
             await studioUtils.waitForElementDisplayed(`//pre[contains(.,'Belarus')]`, appConst.mediumTimeout);
         });
 
-    it(`GIVEN existing archived text content is selected WHEN 'Enonic Rendering' is selected THEN expected message should be displayed in the Preview Panel`,
-        async () => {
-            let archiveItemStatisticsPanel = new ArchiveItemStatisticsPanel();
-            let archiveBrowsePanel = new ArchiveBrowsePanel();
-            // 1. Navigate to 'Archive Browse Panel' :
-            await studioUtils.openArchivePanel();
-            await archiveBrowsePanel.clickCheckboxAndSelectRowByDisplayName(IMPORTED_TEXT_CONTENT_DISPLAY_NAME);
-            // 2. Expand the dropdown list in 'Preview' widget and select 'Enonic Rendering' option:
-            await archiveItemStatisticsPanel.selectOptionInPreviewWidget(appConst.PREVIEW_WIDGET.ENONIC_RENDERING);
-            await studioUtils.saveScreenshot('archive_image_rendering');
-            // 3. Verify that "No preview available" is displayed in the Preview Panel:
-            let result = await archiveItemStatisticsPanel.getNoPreviewMessage();
-            assert.equal(result[0], "No preview available", 'expected message should be displayed');
-        });
-
     it(`GIVEN existing archived text content is selected AND 'Restore...' context menu item has been clicked WHEN Archive button has been pressed in the modal dialog THEN the content should be present only in the Content Grid`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();

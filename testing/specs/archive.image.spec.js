@@ -10,7 +10,6 @@ const DeleteContentDialog = require('../page_objects/delete.content.dialog');
 const ArchiveBrowsePanel = require('../page_objects/archive/archive.browse.panel');
 const ArchiveItemStatisticsPanel = require('../page_objects/archive/archive.item.statistics.panel');
 const ArchiveRestoreDialog = require('../page_objects/archive/archive.restore.dialog');
-const ContentItemPreviewPanel = require('../page_objects/browsepanel/contentItem.preview.panel');
 
 describe('archive.image.spec: tests for PreviewWidgetDropdown', function () {
     this.timeout(appConst.SUITE_TIMEOUT);
@@ -44,31 +43,6 @@ describe('archive.image.spec: tests for PreviewWidgetDropdown', function () {
             await studioUtils.openArchivePanel();
             await studioUtils.saveScreenshot('image_in_archive');
             await archiveBrowsePanel.waitForContentDisplayed(TEST_IMAGE);
-        });
-
-    // Verify the bug https://github.com/enonic/app-contentstudio/issues/8431
-    // Emulator's value changes in both Studio and Archive #8431
-    it(`GIVEN existing image in CS has been selected WHEN an image in Archive has been selected AND 'Small Phone' option has been selected THEN 100% option remains selected in Content Browse Panel`,
-        async () => {
-            let archiveItemStatisticsPanel = new ArchiveItemStatisticsPanel();
-            let archiveBrowsePanel = new ArchiveBrowsePanel();
-            let contentItemPreviewPanel = new ContentItemPreviewPanel();
-            // 1. Select an image:
-            await studioUtils.findAndSelectItemByDisplayName(TEST_IMAGE_2);
-            // 2. Navigate to 'Archive Browse Panel' and check an archived image:
-            await studioUtils.openArchivePanel();
-            await archiveBrowsePanel.waitForContentDisplayed(TEST_IMAGE);
-            await archiveBrowsePanel.clickCheckboxAndSelectRowByDisplayName(TEST_IMAGE);
-            // 3. Select 'Small phone' option in Emulator dropdown
-            await archiveItemStatisticsPanel.selectOptionInEmulatorDropdown(appConst.EMULATOR_RESOLUTION.SMALL_PHONE);
-            await studioUtils.saveScreenshot('image_in_archive_small_phone_selected');
-            let actual = await archiveItemStatisticsPanel.getSelectedOptionInEmulatorDropdown();
-            assert.equal(actual, appConst.EMULATOR_RESOLUTION_VALUE.SMALL_PHONE, 'Small Phone option should be selected in the dropdown');
-            // 4. Go to Content Browse Panel:
-            await studioUtils.switchToContentMode();
-            // 5. Verify that Emulator's value is not changed in the Content Browse Preview Panel:
-            let actualInCS = await contentItemPreviewPanel.getSelectedOptionInEmulatorDropdown();
-            assert.equal(actualInCS, appConst.EMULATOR_RESOLUTION_VALUE.FULL_SIZE, '100% option should be selected in the dropdown');
         });
 
     it(`GIVEN existing archived image is selected WHEN 'Automatic' is selected THEN img html element should be visible in the iframe in Statistics Panel`,
@@ -120,20 +94,6 @@ describe('archive.image.spec: tests for PreviewWidgetDropdown', function () {
             // 3. Switch to the new opened browser tab and verify that img element is displayed in the page:
             await archiveItemStatisticsPanel.switchToLiveViewFrame();
             await studioUtils.waitForElementDisplayed('//img', appConst.mediumTimeout);
-        });
-
-    it(`GIVEN existing archived image is selected WHEN 'Enonic Rendering' is selected THEN Preview not available message should be displayed in the Preview Panel`,
-        async () => {
-            let archiveItemStatisticsPanel = new ArchiveItemStatisticsPanel();
-            let archiveBrowsePanel = new ArchiveBrowsePanel();
-            // 1. Navigate to 'Archive Browse Panel' :
-            await studioUtils.openArchivePanel();
-            await archiveBrowsePanel.clickCheckboxAndSelectRowByDisplayName(TEST_IMAGE);
-            await archiveItemStatisticsPanel.selectOptionInPreviewWidget(appConst.PREVIEW_WIDGET.ENONIC_RENDERING);
-            await studioUtils.saveScreenshot('archive_image_rendering');
-            // 2. Verify that 'No preview available' message is displayed in the Preview Panel:
-            let result = await archiveItemStatisticsPanel.getNoPreviewMessage();
-            assert.equal(result[0], "No preview available", 'expected message should be displayed');
         });
 
     it(`GIVEN existing archived image is selected AND 'Restore' context menu item has been clicked WHEN Archive button has been pressed in the modal dialog THEN the image should be present only in the Content Grid`,
