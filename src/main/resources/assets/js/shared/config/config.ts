@@ -4,6 +4,8 @@ export interface PlusConfig {
     appId: string;
     adminUrl: string;
     toolUri: string;
+    branch: string;
+    extensionApiUrl: string;
     services: {
         contentUrl: string;
         licenseUrl: string;
@@ -21,6 +23,8 @@ export interface RawConfig {
     appId?: unknown;
     adminUrl?: unknown;
     toolUri?: unknown;
+    branch?: unknown;
+    extensionApiUrl?: unknown;
     services?: Record<string, unknown>;
     user?: {key?: unknown};
     phrasesAsJson?: unknown;
@@ -43,6 +47,8 @@ export function parseConfig(raw: RawConfig): PlusConfig {
         appId: toString(raw.appId),
         adminUrl: toString(raw.adminUrl),
         toolUri: toString(raw.toolUri),
+        branch: toString(raw.branch),
+        extensionApiUrl: toString(raw.extensionApiUrl),
         services: {
             contentUrl: toString(raw.services?.contentUrl),
             licenseUrl: toString(raw.services?.licenseUrl),
