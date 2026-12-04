@@ -1,4 +1,3 @@
-import {$isContentFilterOpen, setContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
 import {Button, SearchField} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {type ReactElement, useEffect, useMemo, useRef} from 'react';
@@ -6,6 +5,7 @@ import {$config} from '../../../../../shared/config';
 import {i18n, useI18n} from '../../../../../shared/i18n';
 import {LegacyElement} from '../../../../../shared/LegacyElement';
 import type {ArchiveAggregation, ArchiveBucket} from '../../../api/archive-search';
+import {$isFilterOpen, setFilterOpen} from '../../../store/archive-layout';
 import {
     $archiveSearch,
     $archiveSearchFacets,
@@ -62,7 +62,7 @@ export const ArchiveFilterPanel = (): ReactElement => {
     const {text, selection} = useStore($archiveSearch);
     const {total, aggregations} = useStore($archiveSearchFacets);
     const isActive = useStore($isArchiveSearchActive);
-    const isOpen = useStore($isContentFilterOpen);
+    const isOpen = useStore($isFilterOpen);
     const userKey = useStore($config).user.key;
 
     const inputRef = useRef<HTMLInputElement>(null);
@@ -120,7 +120,7 @@ export const ArchiveFilterPanel = (): ReactElement => {
                 {canShowResults && (
                     <Button
                         variant="text"
-                        onClick={() => setContentFilterOpen(false)}
+                        onClick={() => setFilterOpen(false)}
                         className="sm:hidden text-lg pl-4.5 pr-4.5 underline underline-offset-4"
                     >
                         {showResultsLabel}
