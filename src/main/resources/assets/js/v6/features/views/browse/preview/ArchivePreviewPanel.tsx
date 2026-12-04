@@ -82,6 +82,7 @@ export const ArchivePreviewPanel = (): ReactElement => {
                             ref={frameRef}
                             key={view.url}
                             src={view.url}
+                            data-media-type={view.mediaType}
                             className="block size-full border-0 bg-surface-neutral"
                             onLoad={handleLoad}
                         />

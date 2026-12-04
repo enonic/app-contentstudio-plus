@@ -98,7 +98,7 @@ describe('archive.browse.panel.spec: tests for Archive browse panel - toolbar bu
             await archiveBrowsePanel.clickOnCheckboxAndSelectRowByName(FOLDER1.displayName);
             // 2. Verify status of the content:
             let status = await archiveItemStatisticsPanel.getLabelInOpenVersionsHistoryButton();
-            assert.equal(status, 'New', 'New label should be displayed in Open VersionsHistory Button');
+            assert.equal(status, 'Archived', 'Archived label should be displayed in Open VersionsHistory Button');
             // 3. Verify the Archived status of the content:
             let actualStatus = await contentSection.getStatus();
             assert.equal(actualStatus, 'Archived', 'Expected status should be displayed in Details Panel');
@@ -117,7 +117,7 @@ describe('archive.browse.panel.spec: tests for Archive browse panel - toolbar bu
             await archiveBrowsePanel.clickOnRowByDisplayName(FOLDER1.displayName);
             // 2. Verify status of the content:
             let status = await archiveItemStatisticsPanel.getLabelInOpenVersionsHistoryButton();
-            assert.equal(status, 'New', 'Archived status should be displayed in Item Statistics panel');
+            assert.equal(status, 'Archived', 'Archived status should be displayed in Item Statistics panel');
             // 3. Click on the row and unselect the item
             await archiveBrowsePanel.clickOnRowByDisplayName(FOLDER1.displayName);
             // 4. Verify that Item Statistics panel is cleared:
