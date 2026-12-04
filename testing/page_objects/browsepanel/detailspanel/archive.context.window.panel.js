@@ -2,11 +2,11 @@
  * Created on 10.07.2025
  */
 const BaseContextWindowPanel = require('../../details_panel/base.context.window.panel');
-const {DROPDOWN} = require('../../../libs/elements');
 const appConst = require('../../../libs/app_const');
 
 const xpath = {
-    container: `//div[contains(@id,'ArchiveBrowsePanel')]//div[@data-component='ContextPanelView']`,
+    container: `//div[contains(@id,'ArchiveBrowsePanel')]//div[@data-component='ArchiveContextPanel']`,
+    widgetSelector: "//div[@data-component='ArchiveContextWidgetSelector']",
 };
 
 class ArchiveContextWindowPanel extends BaseContextWindowPanel {
@@ -16,11 +16,11 @@ class ArchiveContextWindowPanel extends BaseContextWindowPanel {
     }
 
     get widgetSelectorDropdownHandle() {
-        return xpath.container + DROPDOWN.WIDGET_COMBOBOX + "//button[@aria-label='Toggle']";
+        return xpath.container + xpath.widgetSelector + "//button[@aria-label='Toggle']";
     }
 
     get widgetSelectorDropdown() {
-        return xpath.container + DROPDOWN.WIDGET_COMBOBOX;
+        return xpath.container + xpath.widgetSelector;
     }
 
     async waitForOpened() {

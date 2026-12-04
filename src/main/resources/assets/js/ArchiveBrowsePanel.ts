@@ -1,27 +1,28 @@
 import {Body} from '@enonic/lib-admin-ui/dom/Body';
 import {Panel} from '@enonic/lib-admin-ui/ui/panel/Panel';
-import {$isContentFilterOpen, setContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
-import {BrowseLayoutElement} from '@enonic/lib-contentstudio/v6/pages/browse/ui/layout/BrowseLayout';
-import {
-    $contextPanelMode,
-    $isContextLayoutMeasured,
-    setContextOpen,
-    setMobilePreviewOpen,
-    shouldCollapseContextInitially,
-} from '@enonic/lib-contentstudio/v6/shared/app-state/browsePanels.store';
-import {$activeWidgetId} from '@enonic/lib-contentstudio/v6/widgets/context-panel/model/contextWidgets.store';
 import {ArchiveBrowseToolbarElement} from './ArchiveBrowseToolbar';
 import {subscribeToArchiveEvents} from './shared/events';
 import {$activeProject} from './shared/project';
+import {
+    $contextPanelMode,
+    $isContextLayoutMeasured,
+    $isFilterOpen,
+    setContextOpen,
+    setFilterOpen,
+    setMobilePreviewOpen,
+    shouldCollapseContextInitially,
+} from './v6/features/store/archive-layout';
 import {loadArchiveItems, removeArchiveItems} from './v6/features/store/archive-list';
 import {showPreview} from './v6/features/store/archive-preview';
 import {refreshArchiveSearchFacets, resetArchiveSearch} from './v6/features/store/archive-search';
 import {$currentIds, clearSelection, getCurrentItems} from './v6/features/store/archive-selection';
+import {$activeWidgetKey} from './v6/features/store/context/archive-context-widgets.store';
 import {ArchiveTreeListElement} from './v6/features/views/browse/archive/ArchiveTreeListElement';
 import {ArchiveTreeListToolbarElement} from './v6/features/views/browse/archive/ArchiveTreeListToolbar';
 import {ArchiveFilterPanelElement} from './v6/features/views/browse/filter/ArchiveFilterPanel';
+import {ArchiveBrowseLayoutElement} from './v6/features/views/browse/layout/ArchiveBrowseLayout';
 import {ArchivePreviewElement} from './v6/features/views/browse/preview/ArchivePreviewElement';
-import {ARCHIVE_CONTEXT_PANEL, registerArchiveContextWidgets} from './v6/features/views/context/archiveContextWidgets';
+import {registerArchiveContextWidgets} from './v6/features/views/context/archiveContextWidgets';
 
 const MOBILE_MODE_CLASS = 'mobile-mode';
 const SELECTION_DEBOUNCE_MS = 50;
@@ -45,12 +46,10 @@ export class ArchiveBrowsePanel
         this.listPanel.appendChild(this.archiveTreeList);
 
         this.appendChild(new ArchiveBrowseToolbarElement());
-        this.appendChild(new BrowseLayoutElement({
+        this.appendChild(new ArchiveBrowseLayoutElement({
             gridPanel: this.listPanel,
             previewPanel: new ArchivePreviewElement(),
             filterPanel: new ArchiveFilterPanelElement(),
-            storageId: 'archive-layout',
-            contextPanel: ARCHIVE_CONTEXT_PANEL,
         }));
 
         this.initSelectionListener();
@@ -113,7 +112,7 @@ export class ArchiveBrowsePanel
             unsubscribeInitialOpen?.();
             unsubscribeInitialOpen = undefined;
 
-            if (!shouldCollapseContextInitially() && $activeWidgetId.get() != null) {
+            if (!shouldCollapseContextInitially() && $activeWidgetKey.get() != null) {
                 setContextOpen(true);
             }
         });
@@ -125,7 +124,7 @@ export class ArchiveBrowsePanel
         const refreshHandler = (): void => {
             isRefreshTriggered = false;
             clearSelection();
-            setContentFilterOpen(false);
+            setFilterOpen(false);
             void resetArchiveSearch();
         };
 
@@ -140,7 +139,7 @@ export class ArchiveBrowsePanel
             onArchived: refreshWhenShown,
             onRemoved: (ids) => {
                 removeArchiveItems(ids);
-                if ($isContentFilterOpen.get()) {
+                if ($isFilterOpen.get()) {
                     void refreshArchiveSearchFacets();
                 }
             },

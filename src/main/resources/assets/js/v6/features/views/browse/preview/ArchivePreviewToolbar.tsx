@@ -1,19 +1,18 @@
 import {Button, IconButton, Toolbar, Tooltip} from '@enonic/ui';
-import {findContextWidget, setActiveWidget, setContextOpen} from '@enonic/lib-contentstudio/v6/widgets/context-panel/model/contextWidgets.store';
-import {VERSIONS_WIDGET_NAME} from '@enonic/lib-contentstudio/v6/shared/lib/widget/versions/versions';
 import {useStore} from '@nanostores/preact';
 import {History, RefreshCw} from 'lucide-react';
 import type {ReactElement} from 'react';
 import {useI18n} from '../../../../../shared/i18n';
+import {setContextOpen} from '../../../store/archive-layout';
 import {$isPreviewFrameReady, refreshPreview} from '../../../store/archive-preview';
+import {setActiveWidgetByName} from '../../../store/context/archive-context-widgets.store';
+import {VERSIONS_WIDGET_NAME} from '../../context/archiveContextWidgets';
 import {ArchivePreviewModeSelector} from './ArchivePreviewModeSelector';
 
 const ARCHIVE_PREVIEW_TOOLBAR_NAME = 'ArchivePreviewToolbar';
 
 const showVersionHistory = (): void => {
-    const widget = findContextWidget(VERSIONS_WIDGET_NAME);
-    if (widget) {
-        setActiveWidget(widget.key);
+    if (setActiveWidgetByName(VERSIONS_WIDGET_NAME)) {
         setContextOpen(true);
     }
 };

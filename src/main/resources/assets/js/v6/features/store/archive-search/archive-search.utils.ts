@@ -1,7 +1,7 @@
-import {$isContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
 import {handleError} from '../../../../shared/errors';
 import {searchArchive} from '../../api/archive-search';
 import type {ArchivedPage} from '../../shared/content/archivedContent';
+import {$isFilterOpen} from '../archive-layout';
 import {setArchiveFilter} from '../archive-list';
 import {$archiveSearch, $archiveSearchFacets, $isArchiveSearchActive, type ArchiveSearch} from './archive-search.store';
 
@@ -41,7 +41,7 @@ async function applyArchiveSearch(): Promise<void> {
     const search = toParams($archiveSearch.get());
     const filter = $isArchiveSearchActive.get() ? () => loadFoundPage(search) : null;
 
-    const facets = $isContentFilterOpen.get() ? refreshArchiveSearchFacets() : Promise.resolve();
+    const facets = $isFilterOpen.get() ? refreshArchiveSearchFacets() : Promise.resolve();
 
     await Promise.all([facets, setArchiveFilter(filter)]);
 }
