@@ -1,6 +1,5 @@
 const Page = require('../../page');
-const lib = require('../../../libs/elements-old');
-const {BUTTONS} = require('../../../libs/elements');
+const { BUTTONS } = require('../../../libs/elements');
 const appConst = require('../../../libs/app_const');
 
 const XPATH = {
@@ -10,7 +9,6 @@ const XPATH = {
 };
 
 class InsertAnchorModalDialog extends Page {
-
     get closeButton() {
         return XPATH.container + BUTTONS.buttonAriaLabel('Close');
     }
@@ -25,7 +23,7 @@ class InsertAnchorModalDialog extends Page {
 
     async typeInTextInput(text) {
         try {
-            return await this.typeTextInInput(this.textInput, text)
+            return await this.typeTextInInput(this.textInput, text);
         } catch (err) {
             await this.handleError(`Insert Anchor Dialog`, 'err_insert_anchor_text_input', err);
         }
@@ -51,7 +49,7 @@ class InsertAnchorModalDialog extends Page {
 
     async waitForValidationMessage() {
         try {
-            let locator = XPATH.container + "//div[contains(@class,'text-error')]";
+            let locator = XPATH.container + "//div[contains(@class,'text-error') and normalize-space()]";
             return await this.waitForElementDisplayed(locator, appConst.shortTimeout);
         } catch (err) {
             await this.handleError(`Insert Anchor Dialog`, 'err_wait_for_validation_message', err);
@@ -59,7 +57,7 @@ class InsertAnchorModalDialog extends Page {
     }
 
     async getValidationMessage() {
-        let locator = XPATH.container + "//div[contains(@class,'text-error')]";
+        let locator = XPATH.container + "//div[contains(@class,'text-error') and normalize-space()]";
         await this.waitForValidationMessage();
         return await this.getText(locator);
     }

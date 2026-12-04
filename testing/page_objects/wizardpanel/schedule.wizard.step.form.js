@@ -4,7 +4,7 @@
 const Page = require('../page');
 const DateTimeRange = require('../components/datetime.range');
 const appConst = require('../../libs/app_const');
-const lib = require('../../libs/elements');
+const {COMMON} = require('../../libs/elements');
 const XPATH = {
     container: `//div[contains(@id,'ScheduleWizardStepForm')]`,
 };
@@ -12,7 +12,7 @@ const XPATH = {
 class ScheduleForm extends Page {
 
     get validationRecord() {
-        return lib.FORM_VIEW + lib.OCCURRENCE_ERROR_BLOCK;
+        return COMMON.INPUTS.FORM_RENDERER_DATA_COMPONENT + COMMON.INPUTS.VALIDATION_RECORDING;
     }
 
     typeOnlineFrom(value) {
@@ -35,12 +35,10 @@ class ScheduleForm extends Page {
         return dateTimeRange.typeOnlineTo(value, XPATH.container);
     }
 
-
     waitForValidationRecording() {
         let dateTimeRange = new DateTimeRange();
         return this.waitForElementDisplayed(this.validationRecord, appConst.shortTimeout);
     }
-
 
     getValidationRecord() {
         let dateTimeRange = new DateTimeRange();

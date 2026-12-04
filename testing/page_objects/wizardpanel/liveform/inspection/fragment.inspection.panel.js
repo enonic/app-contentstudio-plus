@@ -1,98 +1,114 @@
 /**
- * Created on 19.02.2020.
+ * Created on 19.02.2020. updated on 01.06.2026
  */
-
 const BaseComponentInspectionPanel = require('./base.component.inspection.panel');
-const lib = require('../../../../libs/elements');
-const appConst = require('../../../../libs/app_const');
+const { BUTTONS, DROPDOWN } = require('../../../../libs/elements');
+const FragmentDropdown = require('../../../components/selectors/fragment.dropdown');
+
 const xpath = {
-    container: `//div[contains(@id,'FragmentInspectionPanel')]`,
-    fragmentDropdown: `//div[contains(@id,'FragmentDropdown')]`,
-    selectedOptionView: `//div[contains(@id,'SelectedOptionView')]`,
-    editFragmentButton: "//button[child::span[contains(.,'Edit Fragment')]]"
+    container: `//div[@data-component='FragmentInspectionPanel']`,
+    fragmentContentSelector: `//div[@data-component='FragmentContentSelector']`,
 };
 
-//Context Window, Inspect tab for Fragment Component
+//Content Wizard,Context Window, Inspect tab for Fragment Component
 class FragmentInspectionPanel extends BaseComponentInspectionPanel {
-
     get fragmentDropdown() {
-        return xpath.container + xpath.fragmentDropdown;
+        return xpath.container + xpath.fragmentContentSelector;
     }
 
     get fragmentDropdownHandle() {
-        return xpath.container + xpath.fragmentDropdown + lib.DROP_DOWN_HANDLE;
+        return xpath.container + xpath.fragmentContentSelector + DROPDOWN.DROPDOWN_HANDLE;
     }
 
     get editFragmentButton() {
-        return xpath.container + xpath.editFragmentButton;
+        return xpath.container + BUTTONS.buttonAriaLabel('Edit Fragment');
     }
 
-    waitForEditFragmentButtonEnabled() {
-        return this.waitForElementEnabled(this.editFragmentButton, appConst.mediumTimeout);
+    async waitForEditFragmentButtonEnabled() {
+        return await this.waitForElementEnabled(this.editFragmentButton);
+    }
+
+    async waitForEditFragmentButtonDisplayed() {
+        return await this.waitForElementDisplayed(this.editFragmentButton);
     }
 
     waitForEditFragmentButtonDisabled() {
-        return this.waitForElementDisabled(this.editFragmentButton, appConst.mediumTimeout);
+        return this.waitForElementDisabled(this.editFragmentButton);
     }
 
     async clickOnEditFragmentButton() {
-        await this.waitForEditFragmentButtonEnabled();
-        await this.clickOnElement(this.editFragmentButton);
-        return await this.pause(1000);
+        try {
+            await this.waitForEditFragmentButtonDisplayed();
+            await this.waitForEditFragmentButtonEnabled();
+            await this.clickOnElement(this.editFragmentButton);
+            return await this.pause(1000);
+        } catch (err) {
+            await this.handleError('Fragment Inspection Panel', 'err_fragment_inspect_edit_button', err);
+        }
     }
 
     async clickOnFragmentDropdownHandle() {
         try {
-            await this.waitForElementDisplayed(this.fragmentDropdownHandle, appConst.mediumTimeout);
+            await this.waitForElementDisplayed(this.fragmentDropdownHandle);
             await this.clickOnElement(this.fragmentDropdownHandle);
             return await this.pause(300);
         } catch (err) {
-            await this.saveScreenshot(appConst.generateRandomName("err_fragment_inspect"));
-            throw new Error(err);
+            await this.handleError('Fragment Inspection Panel', 'err_fragment_inspect_dropdown_handle', err);
         }
     }
 
     async getFragmentDropdownOptions() {
-        let locator = xpath.container + xpath.fragmentDropdown + lib.SLICK_ROW + lib.H6_DISPLAY_NAME;
-        await this.waitUntilDisplayed(locator, appConst.mediumTimeout);
-        return await this.getTextInDisplayedElements(locator);
+        let fragmentDropdown = new FragmentDropdown();
+        return await fragmentDropdown.getOptionsDisplayName();
+    }
+
+    // returns the display name of the selected option in the fragment combobox:
+    async getSelectedOption() {
+        try {
+            let fragmentDropdown = new FragmentDropdown(xpath.container);
+            return await fragmentDropdown.getSelectedOption();
+        } catch (err) {
+            await this.handleError('Fragment Inspection Panel, selected option', 'err_fragment_selected_option', err);
+        }
     }
 
     async typeNameAndSelectFragment(displayName) {
-        await this.waitForElementDisplayed(this.fragmentDropdown + lib.DROPDOWN_OPTION_FILTER_INPUT, appConst.TIMEOUT_5);
-        await this.typeTextInInput(this.fragmentDropdown + lib.DROPDOWN_OPTION_FILTER_INPUT, displayName);
-        return await this.clickOnOptionInFragmentDropdown(displayName);
+        let fragmentDropdown = new FragmentDropdown(xpath.container);
+        await fragmentDropdown.selectFilteredFragment(displayName);
     }
 
-    async clickOnOptionInFragmentDropdown(option) {
-        let optionSelector = lib.slickRowByDisplayName(xpath.fragmentDropdown, option);
-        await this.waitForElementDisplayed(optionSelector, appConst.mediumTimeout);
-        await this.clickOnElement(optionSelector);
+    async typeNameAndSelectFragmentByPath(path) {
+        let fragmentDropdown = new FragmentDropdown(xpath.container);
+        await fragmentDropdown.selectFilteredFragmentByPath(path);
+    }
+
+    async clickOnOptionInFragmentDropdown(optionDisplayName) {
+        let fragmentDropdown = new FragmentDropdown(xpath.container);
+        await fragmentDropdown.clickOnOptionByDisplayName(optionDisplayName);
         await this.waitForSpinnerNotVisible();
-        return await this.pause(2000);
     }
 
-    waitForOpened() {
-        return this.waitForElementDisplayed(xpath.container, appConst.mediumTimeout).catch(err => {
-            this.saveScreenshot('err_load_inspect_panel');
-            throw new Error('Live Edit, Fragment Inspection Panel is not loaded' + err);
-        });
-    }
-
-    async getSelectedOptionPath() {
-        let selector = xpath.container + "//form[contains(@id,'FragmentSelectorForm')]" + xpath.selectedOptionView + lib.P_SUB_NAME;
-        return await this.getText(selector);
+    async waitForOpened() {
+        try {
+            return await this.waitForElementDisplayed(xpath.container);
+        } catch (err) {
+            await this.handleError('Fragment Inspection Panel was not loaded', 'err_fragment_inspection_panel', err);
+        }
     }
 
     async waitForEmptyOptionsMessage() {
         try {
-            return await this.waitForElementDisplayed(xpath.container + lib.EMPTY_OPTIONS_DIV, appConst.longTimeout);
+            let locator =
+                "//div[@data-component='Combobox.Popup']//span[contains(@class,'text-subtle') and contains(text(),'No matching items')]";
+            return await this.waitForElementDisplayed(locator);
         } catch (err) {
-            await this.saveScreenshot(appConst.generateRandomName("err_empty_options"));
-            throw new Error("Empty options text is not visible " + err);
+            await this.handleError(
+                'Fragment Inspection Panel, Empty options text is not visible',
+                'err_empty_options',
+                err,
+            );
         }
     }
 }
 
 module.exports = FragmentInspectionPanel;
-

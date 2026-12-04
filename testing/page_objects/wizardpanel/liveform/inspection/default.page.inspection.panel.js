@@ -2,7 +2,7 @@
  * Created on 12.09.2019.
  */
 const PageInspectionPanel = require('./page.inspection.panel');
-const lib = require('../../../../libs/elements');
+const {COMMON, BUTTONS} = require('../../../../libs/elements');
 const appConst = require('../../../../libs/app_const');
 const xpath = {
     container: `//div[contains(@id,'PageInspectionPanel')]`,
@@ -14,7 +14,7 @@ const xpath = {
 class DefaultPageInspectionPanel extends PageInspectionPanel {
 
     get titleTextInput() {
-        return xpath.container + "//div[contains(@id,'InputView') and descendant::div[@class='label' and text()='Title']]" + lib.TEXT_INPUT;
+        return xpath.container + "//div[contains(@id,'InputView') and descendant::div[@class='label' and text()='Title']]" + COMMON.INPUTS.TEXT;
     }
 
     async typeTitle(text) {
@@ -44,11 +44,10 @@ class DefaultPageInspectionPanel extends PageInspectionPanel {
     }
 
     async clickOnApplyButton() {
-        let selector = "//div[contains(@id,'ContextWindow')]" + lib.ACTION_BUTTON + "/span[text()='Apply']";
+        let selector = "//div[contains(@id,'ContextWindow')]" + BUTTONS.buttonAriaLabel('Apply');
         await this.clickOnElement(selector);
         return await this.pause(2000);
     }
 }
 
 module.exports = DefaultPageInspectionPanel;
-

@@ -25,9 +25,9 @@ class ConfirmationDialog extends Page {
 
     async clickOnConfirmButton() {
         try {
-            await this.waitForElementDisplayed(this.confirmButton);
+            await this.waitForElementDisplayed(this.confirmButton, appConst.shortTimeout);
             await this.clickOnElement(this.confirmButton);
-            await this.waitForElementNotDisplayed(XPATH.container);
+            await this.waitForElementNotDisplayed(XPATH.container, appConst.shortTimeout)
             await this.pause(100);
         } catch (err) {
             await this.handleError('Confirmation dialog, Confirm button has been clicked', 'err_confirmation_dlg_confirm', err);
@@ -49,7 +49,7 @@ class ConfirmationDialog extends Page {
 
     async waitForDialogClosed() {
         try {
-            await this.waitForElementNotDisplayed(XPATH.container);
+            await this.waitForElementNotDisplayed(XPATH.container, appConst.shortTimeout);
             return await this.pause(200);
         } catch (err) {
             await this.handleError('Confirmation dialog should be closed', 'err_confirmation_dlg_closed', err);

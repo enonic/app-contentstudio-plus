@@ -6,7 +6,7 @@ const Page = require('./page');
 const appConst = require('../libs/app_const');
 
 const xpTourDialog = {
-    container: `//div[contains(@id,'ModalDialog') and descendant::h2[contains(.,'Welcome Tour')]]`
+    container: `//div[contains(@id,'ModalDialog') and descendant::h2[contains(.,'Welcome Tour')]]`,
 };
 
 const selectors = {
@@ -20,7 +20,6 @@ const selectors = {
 };
 
 class HomePage extends Page {
-
     get closeXpTourButton() {
         return `${xpTourDialog.container}//div[@class='cancel-button-top']`;
     }
@@ -32,13 +31,13 @@ class HomePage extends Page {
     async waitForUsersLinkNotDisplayed() {
         const host = await this.getXpMenuShadowHost();
         const span = await host.shadow$(selectors.usersLink);
-        await span.waitForDisplayed({timeout: appConst.mediumTimeout, reverse: true});
+        await span.waitForDisplayed({ timeout: appConst.mediumTimeout, reverse: true });
     }
 
     async waitForDashboardLinkDisplayed() {
         const host = await this.getXpMenuShadowHost();
         const span = await host.shadow$(selectors.dashboardLink);
-        await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+        await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
     }
 
     isLoaded() {
@@ -48,14 +47,14 @@ class HomePage extends Page {
     async waitForContentLinkDisplayed() {
         const host = await this.getXpMenuShadowHost();
         const span = await host.shadow$(selectors.contentStudioLink);
-        await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+        await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
     }
 
     async clickOnContentStudioLink() {
         try {
             const host = await this.getXpMenuShadowHost();
             const span = await host.shadow$(selectors.contentStudioLink);
-            await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await span.click();
         } catch (err) {
             await this.handleError('Content Studio link was not found', 'err_content_studio_link', err);
@@ -66,7 +65,7 @@ class HomePage extends Page {
         try {
             const host = await this.getXpMenuShadowHost();
             const span = await host.shadow$(selectors.applicationsLink);
-            await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await span.click();
         } catch (err) {
             await this.handleError('Applications link was not found', 'err_applications_link', err);
@@ -77,7 +76,7 @@ class HomePage extends Page {
         try {
             const host = await this.getXpMenuShadowHost();
             const span = await host.shadow$(selectors.dashboardLink);
-            await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await span.click();
         } catch (err) {
             await this.handleError('Dashboard link was not found', 'err_dashboard_link', err);
@@ -88,7 +87,7 @@ class HomePage extends Page {
         try {
             const host = await this.getXpMenuShadowHost();
             const span = await host.shadow$(selectors.usersLink);
-            await span.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await span.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await span.click();
         } catch (err) {
             await this.handleError('Users link was not found', 'err_users_link', err);
@@ -109,7 +108,7 @@ class HomePage extends Page {
         try {
             let host = await this.getXpMenuShadowHost();
             const avatarButton = await host.shadow$(selectors.avatarButton);
-            await avatarButton.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await avatarButton.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await avatarButton.click();
         } catch (err) {
             await this.handleError('Avatar button was not found', 'err_avatar_button', err);
@@ -120,7 +119,7 @@ class HomePage extends Page {
         try {
             let host = await this.getXpMenuShadowHost();
             const logoutLink = await host.shadow$(selectors.logoutMenuItem);
-            await logoutLink.waitForDisplayed({timeout: appConst.mediumTimeout});
+            await logoutLink.waitForDisplayed({ timeout: appConst.mediumTimeout });
             await logoutLink.click();
         } catch (err) {
             await this.handleError('Logout menu item was not found', 'err_logout_menu_item', err);

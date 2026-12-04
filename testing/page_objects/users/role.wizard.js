@@ -3,19 +3,19 @@
  */
 const WizardPanel = require('./wizard.panel').WizardPanel;
 const baseXpath = require('./wizard.panel').XPATH;
-const lib = require('../../libs/elements');
+const {COMMON, DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const LoaderComboBox = require('../components/loader.combobox');
 
 const xpath = {
     container: `//div[contains(@id,'RoleWizardPanel')]`,
-    memberOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Members']]" + lib.COMBO_BOX_OPTION_FILTER_INPUT,
+    memberOptionsFilterInput: "//div[contains(@id,'FormItem') and child::label[text()='Members']]" + DROPDOWN.OPTION_FILTER_INPUT,
 };
 
 class RoleWizard extends WizardPanel {
 
     get descriptionInput() {
-        return xpath.container + `//div[contains(@id,'PrincipalDescriptionWizardStepForm')]` + lib.TEXT_INPUT;
+        return xpath.container + `//div[contains(@id,'PrincipalDescriptionWizardStepForm')]` + COMMON.INPUTS.TEXT;
     }
 
     get deleteButton() {
@@ -63,12 +63,11 @@ class RoleWizard extends WizardPanel {
     }
 
     getMembers() {
-        let selectedOptions = xpath.container + lib.PRINCIPAL_SELECTED_OPTION + lib.H6_DISPLAY_NAME;
+        let selectedOptions = xpath.container + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         return this.getTextInElements(selectedOptions).catch(err => {
             throw new Error('Error when getting text from elements ')
         });
     }
-
 
     async filterOptionsAndAddMember(displayName) {
         let loaderComboBox = new LoaderComboBox();
@@ -77,4 +76,3 @@ class RoleWizard extends WizardPanel {
 }
 
 module.exports = RoleWizard;
-

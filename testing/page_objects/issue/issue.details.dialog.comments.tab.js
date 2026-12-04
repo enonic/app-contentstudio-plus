@@ -32,7 +32,7 @@ class IssueDetailsDialogCommentsTab extends Page {
 
     async waitForCommentButtonEnabled() {
         try {
-            await this.waitForElementEnabled(this.commentButton);
+            await this.waitForElementEnabled(this.commentButton, appConst.mediumTimeout);
         } catch (err) {
             throw new Error('Issue Details Dialog,Comments tab  ' + err);
         }
@@ -119,7 +119,7 @@ class IssueDetailsDialogCommentsTab extends Page {
     async waitForNoCommentsYetMessageDisplayed() {
         try {
             let locator = XPATH.commentsListDiv + XPATH.noCommentsMessage;
-            return await this.waitForElementDisplayed(locator);
+            return await this.waitForElementDisplayed(locator, appConst.mediumTimeout);
         } catch (err) {
             await this.handleError(
                 'Comments Tab, wait for "No comments yet" message displayed',
@@ -132,7 +132,7 @@ class IssueDetailsDialogCommentsTab extends Page {
     async waitForNoCommentsYetMessageNotDisplayed() {
         try {
             let locator = XPATH.commentsListDiv + XPATH.noCommentsMessage;
-            return this.waitForElementNotDisplayed(locator);
+            return this.waitForElementNotDisplayed(locator, appConst.mediumTimeout);
         } catch (err) {
             await this.handleError(
                 'Comments Tab, wait for "No comments yet" message not displayed',

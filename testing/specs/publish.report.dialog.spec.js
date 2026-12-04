@@ -31,7 +31,7 @@ describe('publish.report.dialog.spec: tests for publish report dialog', function
         async () => {
             let displayName1 = appConst.generateRandomName('folder');
             FOLDER1 = contentBuilder.buildFolder(displayName1);
-            await studioUtils.doAddReadyFolder(FOLDER1);
+            await studioUtils.doAddReadyFolderByApi(FOLDER1);
         });
 
     it(`GIVEN existing folder has been published in the wizard WHEN 'Generate' button has been pressed in 'Publish report' widget THEN publish report modal dialog should appear`,

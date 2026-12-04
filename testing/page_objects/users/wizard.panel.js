@@ -2,7 +2,6 @@
  * Created on 10.04.2020
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 const XPATH = {
     displayNameInput: `//input[contains(@name,'displayName')]`,
@@ -61,7 +60,7 @@ class WizardPanel extends Page {
             await this.clickOnElement(this.saveButton);
             return await this.pause(500);
         } catch (err) {
-            this.saveScreenshot(lib.generateRandomName("err_save_button"));
+            this.saveScreenshot(appConst.generateRandomName("err_save_button"));
             throw new Error("Error when Save button has been clicked!" + err);
         }
     }
@@ -75,5 +74,3 @@ class WizardPanel extends Page {
 }
 
 module.exports = {WizardPanel, XPATH};
-
-

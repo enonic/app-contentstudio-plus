@@ -149,6 +149,9 @@ module.exports = Object.freeze({
     },
 
     VERSIONS_ITEM_HEADER: {
+        ARCHIVED: 'Archived',
+        RESTORED: 'Restored',
+        PERMISSIONS: 'Permissions',
         PERMISSIONS_UPDATED: 'Permissions updated',
         CREATED: 'Created',
         EDITED: 'Edited',

@@ -2,7 +2,7 @@
  * Created on 04.12.2018.
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {COMMON} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 
 const component = {
@@ -18,7 +18,7 @@ class HtmlArea extends Page {
 
     async typeTextInHtmlArea(selector, text) {
         await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
-        let id = await this.getIdOfHtmlArea(selector + lib.TEXT_AREA);
+        let id = await this.getIdOfHtmlArea(selector + COMMON.INPUTS.TEXTAREA);
         return await this.execute(component.typeText(id, text));
     }
 
@@ -27,8 +27,8 @@ class HtmlArea extends Page {
     }
 
     async getTextFromHtmlArea(container) {
-        await this.waitForElementDisplayed(container + lib.CKE.TEXTAREA_DIV, appConst.mediumTimeout);
-        let id = await this.getIdOfHtmlArea(container + lib.TEXT_AREA);
+        await this.waitForElementDisplayed(container + COMMON.CKE.TEXTAREA_DIV, appConst.mediumTimeout);
+        let id = await this.getIdOfHtmlArea(container + COMMON.INPUTS.TEXTAREA);
         let response = await this.execute(component.getText(id));
         return [].concat(response.trim());
     }

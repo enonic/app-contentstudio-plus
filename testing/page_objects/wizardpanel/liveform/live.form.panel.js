@@ -1,187 +1,288 @@
 /**
- * Created on 15.02.2018.
+ * Created on 15.02.2018.  updated on 19.08.2026
  */
 const Page = require('../../page');
-const lib = require('../../../libs/elements');
-const utils = require('../../../libs/studio.utils');
 const appConst = require('../../../libs/app_const');
+const { COMMON } = require('../../../libs/elements');
 const ContentWizard = require('../content.wizard.panel');
-const LoaderComboBox = require('../../../page_objects/components/loader.combobox');
+
 const xpath = {
     container: "//div[contains(@id,'LiveFormPanel')]",
-    fragmentComponentView: "//div[contains(@id,'FragmentComponentView')]",
-    imageComponentView: "//figure[contains(@id,'ImageComponentView')]",
-    itemViewContextMenu: "//div[contains(@id,'ItemViewContextMenu')]",
-    layoutComponentView: "//div[contains(@id,'LayoutComponentView')]",
-    textComponentView: "//div[contains(@id,'TextComponentView')]",
-    imageInTextComponentByDisplayName:
-        displayName => `//figure[contains(@data-widget,'image')]//img[contains(@src,'${displayName}')]`,
-    textComponentByText: text => `//div[contains(@id,'TextComponentView')]//p[contains(.,'${text}')]`,
-    captionByText: text => `//div[contains(@id,'TextComponentView')]//figcaption[contains(.,'${text}')]`
+    fragmentComponentView: "//*[@data-portal-component-type='fragment']",
+    layoutComponentView: "//*[@data-portal-component-type='layout']",
+    layoutPlaceholderDiv: `//div[@data-portal-component-type='layout']`,
+    fragmentPlaceHolderDiv: `//div[contains(@id,'FragmentPlaceholder')]`,
+    sectionTextComponentView: "//*[@data-portal-component-type='text']",
+    textComponentView: "//*[@data-portal-component-type='text']",
+    textComponentType: "//*[@data-portal-component-type='text']",
+    previewNotAvailableSpan: "//p[@class='no-preview-message']/span[1]",
+    imageInComponent: '//figure/img',
+    noSelectionDiv: "//div[contains(@class,'no-selection-message')]",
+    editableTextComponentByText: (text) =>
+        `//*[@data-portal-component-type='text' and @contenteditable='true']//p[contains(.,'${text}')]`,
+    textComponentByText: (text) => `//*[@data-portal-component-type='text']//p[contains(.,'${text}')]`,
+    // The text component itself - the text can be wrapped in any element ('p', 'pre', 'figcaption' etc.)
+    textComponentContainingText: (text) => `//*[@data-portal-component-type='text'][contains(.,'${text}')]`,
+    partComponentByName: (name) => `//*[@data-portal-component-type='part']//h2[contains(text(),'${name}')]`,
+    captionByText: (text) => `//*[@data-portal-component-type='text']//figcaption[contains(.,'${text}')]`,
+    regionByName: (name) => `//*[@data-portal-region='${name}']`,
 };
 
 class LiveFormPanel extends Page {
-
     waitForOpened() {
         return this.waitForElementDisplayed(xpath.container, appConst.shortTimeout);
     }
 
-    // selects an image by displayName(in an image-component)
-    async selectImageByDisplayName(displayName) {
-        try {
-            let parentForComboBox = `//div[contains(@id,'ImagePlaceholder')]`;
-            let contentWizard = new ContentWizard();
-            let loaderComboBox = new LoaderComboBox();
-            await contentWizard.switchToLiveEditFrame();
-            await loaderComboBox.typeTextAndSelectOption(displayName, parentForComboBox);
-            return await this.pause(1000);
-        } catch (err) {
-            this.saveScreenshot('err_select_image_' + displayName);
-            throw new Error(`Error when selecting the image:  ${displayName} in Live Edit - ` + err);
-        }
-    }
-
-    async selectLayoutByDisplayName(displayName) {
-        try {
-            let parentForComboBox = `//div[contains(@id,'LayoutPlaceholder')]`;
-            let contentWizard = new ContentWizard();
-            let loaderComboBox = new LoaderComboBox();
-            await contentWizard.switchToLiveEditFrame();
-            await loaderComboBox.typeTextAndSelectOption(displayName, parentForComboBox);
-            await contentWizard.switchToParentFrame();
-            return await this.pause(1000);
-        } catch (err) {
-            this.saveScreenshot('err_select_layout_' + displayName);
-            throw new Error(`Error when selecting the layout:  ${displayName} in Live Edit - ` + err);
-        }
-    }
-
-    async selectPartByDisplayName(displayName) {
-        try {
-            let parentForComboBox = `//div[contains(@id,'PartPlaceholder')]`;
-            let contentWizard = new ContentWizard();
-            let loaderComboBox = new LoaderComboBox();
-            await contentWizard.switchToLiveEditFrame();
-            await loaderComboBox.typeTextAndSelectOption(displayName, parentForComboBox);
-            return await this.pause(1000);
-        } catch (err) {
-            this.saveScreenshot('err_select_part_' + displayName);
-            throw new Error("Error when selecting the part in Live Edit - " + err);
-        }
+    waitForHidden() {
+        return this.waitForElementNotDisplayed(xpath.container, appConst.shortTimeout);
     }
 
     async getTextInPart() {
         try {
-            let selector = "//div[contains(@id,'PartComponentView')]/p";
-            await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let selector = "//*[@data-portal-component-type='part']//p";
+            await this.waitForElementDisplayed(selector);
             return await this.getText(selector);
         } catch (err) {
-            throw new Error("Error when getting text in the part component! " + err);
+            await this.handleError('Try to get text from the part component!', 'err_part_component', err);
         }
     }
 
-    async getTextInLayoutComponent() {
+    // gets text from all components - data-portal-component-type=text
+    async getTextFromTextComponents() {
         try {
-            let selector = xpath.layoutComponentView + xpath.textComponentView + "/section/p";
-            await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let selector = xpath.textComponentType + '/p';
+            await this.waitForElementDisplayed(selector);
             return await this.getTextInDisplayedElements(selector);
         } catch (err) {
-            await this.saveScreenshot(appConst.generateRandomName('err_layout_text'));
-            throw new Error("Error when getting text in the layout component! " + err);
+            await this.handleError('Try to get text from the text component!', 'err_txt_component', err);
         }
     }
 
-    async waitForImageDisplayed(imageName) {
+    // get text from 'section' element:
+    async getTextInTextComponent() {
         try {
-            let selector = xpath.imageInTextComponentByDisplayName(imageName);
-            return await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let selector = xpath.textComponentView + '/p';
+            await this.waitForElementDisplayed(selector);
+            return await this.getTextInDisplayedElements(selector);
         } catch (err) {
-            this.saveScreenshot("err_live_frame_image__text_component1");
-            throw new Error("Image component is not visible in Live Editor! " + err);
+            await this.handleError('Tried to get text from the text component!', 'err_txt_component', err);
+        }
+    }
+
+    async verifyImageElementsInFragmentComponent(index) {
+        let locator = xpath.fragmentComponentView + xpath.imageInComponent;
+        let elements = await this.findElements(locator);
+        if (elements.length === 0) {
+            await this.saveScreenshotUniqueName('err_image_element');
+            throw new Error("Live Edit - 'img' element was not found!");
+        }
+        return elements[index].getAttribute('src');
+    }
+
+    async verifyImageElementsInTextComponent(index) {
+        let locator = xpath.sectionTextComponentView + xpath.imageInComponent;
+        let elements = await this.findElements(locator);
+        if (elements.length === 0) {
+            await this.saveScreenshotUniqueName('err_image_element');
+            throw new Error("Live Edit - 'img' element was not found!");
+        }
+        return elements[index].getAttribute('src');
+    }
+
+    async waitForTextComponentEmpty(index) {
+        let locator = xpath.sectionTextComponentView;
+        // let elements = await this.findElements(locator);
+        await this.getBrowser().waitUntil(
+            async () => {
+                let elements = await this.findElements(locator);
+                let text = await elements[index].getAttribute('class');
+                return text.includes('empty');
+            },
+            { timeout: appConst.shortTimeout, timeoutMsg: 'Text component should be empty' },
+        );
+    }
+
+    // Gets a text from a text-component in LiveEdit frame
+    async getTextInLayoutComponent() {
+        try {
+            let selector = xpath.layoutComponentView + xpath.textComponentView + '/p';
+            await this.waitForElementDisplayed(selector);
+            return await this.getTextInDisplayedElements(selector);
+        } catch (err) {
+            await this.handleError(`Error when getting text in the layout component!`, 'err_txt_layout', err);
         }
     }
 
     async waitForTextComponentNotDisplayed(text) {
         try {
             let selector = xpath.textComponentByText(text);
-            return await this.waitForElementNotDisplayed(selector, appConst.mediumTimeout);
+            return await this.waitForElementNotDisplayed(selector);
         } catch (err) {
-            this.saveScreenshot("err_live_frame_text_component2");
-            throw new Error("Text component should not visible in Live Editor! " + err);
+            await this.handleError(`Text component should not be visible in Live Editor!`, 'err_txt_comp', err);
         }
     }
 
     async waitForTextComponentDisplayed(text) {
         try {
             let selector = xpath.textComponentByText(text);
-            return await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            return await this.waitForElementDisplayed(selector);
         } catch (err) {
-            this.saveScreenshot("err_live_frame_text_component1");
-            throw new Error("Text component should be visible in Live Editor! " + err);
+            await this.handleError(`Text component should be visible in Live Editor!`, 'err_txt_comp', err);
         }
     }
 
-    async doRightClickOnImageComponent(imageName, liveFrameX, liveFrameY) {
+    // Opens the context menu for the text component with the given text.
+    // Switch to the Live Edit frame before calling this method.
+    async doRightClickOnTextComponent(text) {
         try {
-            if (isNaN(liveFrameX) || isNaN(liveFrameY)) {
-                throw new Error("Error when clicking on Image Component  in Live Frame!")
-            }
-            let selector = xpath.imageInTextComponentByDisplayName(imageName);
-            await this.doRightClickWithOffset(selector, liveFrameX + 35, liveFrameY + 35);
-            return await this.pause(200);
+            let selector = xpath.textComponentContainingText(text);
+            await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let element = await this.findElement(selector);
+            await element.click({ button: 2 });
+            await this.waitForItemViewContextMenu();
+            return await this.pause(300);
         } catch (err) {
-            this.saveScreenshot("err_live_frame_right_click");
-            throw new Error("Error when showing context menu in Live Editor! " + err);
+            await this.handleError(
+                `Try to open the context menu for text component`,
+                'err_live_frame_right_click',
+                err,
+            );
         }
     }
 
-    async doRightClickOnTextComponent(text, liveFrameX, liveFrameY) {
+    // Opens the context menu for the region with the given name ('main' etc.).
+    // Switch to the Live Edit frame before calling this method.
+    async doRightClickOnRegion(regionName) {
         try {
-            if (isNaN(liveFrameX) || isNaN(liveFrameY)) {
-                throw new Error("Error when clicking on Image Component  in Live Frame!")
-            }
+            let selector = xpath.regionByName(regionName);
+            await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let element = await this.findElement(selector);
+            await element.click({ button: 2 });
+            await this.waitForItemViewContextMenu();
+            return await this.pause(300);
+        } catch (err) {
+            await this.handleError(
+                `Try to open the context menu for '${regionName}' region`,
+                'err_live_frame_right_click_region',
+                err,
+            );
+        }
+    }
+
+    async doClickOnTextComponent(text) {
+        try {
             let selector = xpath.textComponentByText(text);
-            await this.doRightClickWithOffset(selector, liveFrameX + 35, liveFrameY + 0);
-            return await this.pause(200);
+            await this.clickOnElement(selector);
+            return await this.pause(1000);
         } catch (err) {
-            this.saveScreenshot("err_live_frame_right_click");
-            throw new Error("Error when showing context menu for text component! " + err);
+            await this.handleError(`Try to click on text component`, 'err_live_frame_click_text_component', err);
         }
+    }
+
+    // The page-editor overlay (context menus, highlighters) is rendered inside the shadow root of
+    // '#pe-overlay-host' in the Live Edit frame, so its content is not reachable by xpath.
+    async getPageEditorOverlayShadowHost() {
+        let host = await this.findElement(COMMON.SHADOW_SELECTORS.PAGE_EDITOR_OVERLAY_HOST);
+        await host.waitForExist({ timeout: appConst.mediumTimeout });
+        return host;
     }
 
     async waitForItemViewContextMenu() {
         try {
-            let selector = xpath.itemViewContextMenu;
-            return await this.waitForElementDisplayed(selector, appConst.mediumTimeout);
+            let host = await this.getPageEditorOverlayShadowHost();
+            let menu = await host.shadow$(COMMON.SHADOW_SELECTORS.PAGE_EDITOR_CONTEXT_MENU);
+            return await menu.waitForDisplayed({ timeout: appConst.mediumTimeout });
         } catch (err) {
-            this.saveScreenshot("err_live_frame_item_view_context_menu");
-            throw new Error("Image component should not visible in Live Editor! " + err);
+            await this.handleError(
+                `Item View Context Menu should be displayed in Live Editor!`,
+                'err_liveview_view_context_menu',
+                err,
+            );
         }
     }
 
-    async getItemViewContextMenuItems() {
-        let selector = "//dt[contains(@id,'TreeMenuItem')]";
-        await this.waitForItemViewContextMenu();
-        return await this.getTextInElements(selector);
-    }
-
-    async selectFragmentByDisplayName(displayName) {
+    async waitForItemViewContextMenuNotDisplayed() {
         try {
-            let parentForComboBox = `//div[contains(@id,'FragmentPlaceholder')]`;
-            let contentWizard = new ContentWizard();
-            let loaderComboBox = new LoaderComboBox();
-            await contentWizard.switchToLiveEditFrame();
-            await loaderComboBox.typeTextAndSelectOption(displayName, parentForComboBox);
-            return await this.pause(1000);
+            let host = await this.getPageEditorOverlayShadowHost();
+            let menu = await host.shadow$(COMMON.SHADOW_SELECTORS.PAGE_EDITOR_CONTEXT_MENU);
+            return await menu.waitForDisplayed({ timeout: appConst.mediumTimeout, reverse: true });
         } catch (err) {
-            this.saveScreenshot('err_select_fragment_' + displayName);
-            throw new Error("Error when selecting the fragment in Live Edit - " + err);
+            await this.handleError(
+                `Item View Context Menu should not be displayed in Live Editor!`,
+                'err_liveview_view_context_menu',
+                err,
+            );
         }
+    }
+
+    // Returns the labels of the top level items in the Live Editor context menu
+    async getItemViewContextMenuItems() {
+        try {
+            let items = await this.getItemViewContextMenuItemElements(
+                COMMON.SHADOW_SELECTORS.PAGE_EDITOR_CONTEXT_MENU_ITEMS,
+            );
+            let labels = [];
+            for (const item of items) {
+                let text = await item.getText();
+                labels.push(text.trim());
+            }
+            return labels;
+        } catch (err) {
+            await this.handleError(
+                `Error when getting menu items in Live Editor context menu`,
+                'err_liveview_view_context_menu_items',
+                err,
+            );
+        }
+    }
+
+    // Clicks on the menu item with the given label in the Live Editor context menu.
+    // Items in the opened submenu ('Insert' -> 'Text' etc.) are found as well.
+    async clickOnLiveViewContextMenuItem(itemName) {
+        try {
+            let items = await this.getItemViewContextMenuItemElements(
+                COMMON.SHADOW_SELECTORS.PAGE_EDITOR_CONTEXT_MENU_ANY_ITEM,
+            );
+            for (const item of items) {
+                let text = await item.getText();
+                if (text.trim() === itemName) {
+                    await item.click();
+                    return await this.pause(700);
+                }
+            }
+            throw new Error(`Menu item '${itemName}' was not found in the context menu`);
+        } catch (err) {
+            await this.handleError(
+                `Error when clicking on '${itemName}' in Live Editor context menu`,
+                'err_liveview_view_context_menu_item',
+                err,
+            );
+        }
+    }
+
+    async getItemViewContextMenuItemElements(itemsSelector) {
+        await this.waitForItemViewContextMenu();
+        let host = await this.getPageEditorOverlayShadowHost();
+        await this.getBrowser().waitUntil(
+            async () => {
+                let items = await host.shadow$$(itemsSelector);
+                return items.length > 0;
+            },
+            {
+                timeout: appConst.mediumTimeout,
+                timeoutMsg: 'Live Editor - items in the context menu were not displayed',
+            },
+        );
+        return await host.shadow$$(itemsSelector);
     }
 
     async waitForCaptionDisplayed(text) {
-        let locator = xpath.captionByText(text);
-        return await this.waitForElementDisplayed(locator, appConst.mediumTimeout);
+        try {
+            let locator = xpath.captionByText(text);
+            return await this.waitForElementDisplayed(locator);
+        } catch (err) {
+            await this.handleError(`Caption should be displayed in LiveEdit frame`, 'err_caption_live_edit', err);
+        }
     }
 
     async getFragmentsNumber() {
@@ -193,12 +294,80 @@ class LiveFormPanel extends Page {
         return result.length;
     }
 
+    async getTextInFragmentComponent() {
+        let contentWizard = new ContentWizard();
+        let locator = xpath.fragmentComponentView + '//p';
+        await contentWizard.switchToLiveEditFrame();
+        await this.waitForElementDisplayed(locator);
+        let result = await this.getText(locator);
+        await contentWizard.switchToMainFrame();
+        return result;
+    }
+
     async getLayoutColumnNumber() {
         let contentWizard = new ContentWizard();
         await contentWizard.switchToLiveEditFrame();
-        let columns = await this.getDisplayedElements(xpath.layoutComponentView + "//div[contains(@id,'RegionView')]");
+        let columns = await this.getDisplayedElements(xpath.layoutComponentView + '//*[@data-portal-region]');
         await contentWizard.switchToMainFrame();
         return columns.length;
+    }
+
+    // get text in null-layout
+    async getTextFromEmptyLayout() {
+        let contentWizard = new ContentWizard();
+        await contentWizard.switchToLiveEditFrame();
+        let text = await this.getTextInDisplayedElements(
+            xpath.layoutComponentView + "//div[contains(@class,'empty-descriptor-block')]",
+        );
+        await contentWizard.switchToMainFrame();
+        return text;
+    }
+
+    getErrorMessage() {
+        let locator = xpath.container + xpath.previewNotAvailableSpan;
+        return this.getText(locator);
+    }
+
+    async waitForLayoutComponentNotDisplayed() {
+        try {
+            return await this.waitForElementNotDisplayed(xpath.layoutComponentView);
+        } catch (err) {
+            await this.handleError(
+                `Live Editor - layout component should not be displayed`,
+                'err_live_edit_layout',
+                err,
+            );
+        }
+    }
+
+    async waitForLayoutPlaceHolderDisplayed() {
+        try {
+            return await this.waitForElementDisplayed(xpath.layoutPlaceholderDiv);
+        } catch (err) {
+            await this.handleError(
+                `Live Editor - layout placeholder should be displayed`,
+                'err_live_edit_layout_placeholder',
+                err,
+            );
+        }
+    }
+
+    async clickOnPartComponentByName(name) {
+        let locator = xpath.partComponentByName(name);
+        await this.waitForElementDisplayed(locator);
+        await this.clickOnElement(locator);
+        return await this.pause(500);
+    }
+
+    async waitForEditingNotAvailableMessageDisplayed() {
+        let locator = xpath.container + xpath.noSelectionDiv + '//span';
+        await this.waitForElementDisplayed(locator);
+        return await this.getText(locator);
+    }
+
+    async waitForPartWithErrorDisplayed() {
+        let locator = "//div[@data-portal-component-type='part']/span[text()='Error']";
+        return await this.waitForElementDisplayed(locator);
     }
 }
 

@@ -2,15 +2,18 @@
  * Created on 10.04.2020.
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {BUTTONS, DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
+
+const itemLabelByDisplayName = displayName => `//div[@data-component='ItemLabel' and descendant::span[contains(.,'${displayName}')]]`;
+const itemLabelByName = name => `//div[@data-component='ItemLabel' and descendant::small[contains(.,'${name}')]]`;
 
 const XPATH = {
     container: "//div[contains(@id,'NewPrincipalDialog')]",
     itemViewer: "//div[contains(@id,'UserTypesTreeGridItemViewer')]",
     header: "//h2[@class='title']",
     expanderIconByName: function (name) {
-        return lib.itemByDisplayName(name) +
+        return itemLabelByDisplayName(name) +
                `/ancestor::div[contains(@class,'slick-cell')]/span[contains(@class,'collapse') or contains(@class,'expand')]`;
     },
 };
@@ -22,7 +25,7 @@ class NewPrincipalDialog extends Page {
     }
 
     get cancelButton() {
-        return XPATH.container + lib.CANCEL_BUTTON_TOP;
+        return XPATH.container + BUTTONS.buttonAriaLabel('Close');
     }
 
     clickOnCancelButtonTop() {
@@ -31,7 +34,7 @@ class NewPrincipalDialog extends Page {
 
     //clicks on User, User Group, Id Provider....
     clickOnItem(itemName) {
-        let selector = XPATH.itemViewer + lib.itemByDisplayName(itemName);
+        let selector = XPATH.itemViewer + itemLabelByDisplayName(itemName);
         return this.clickOnElement(selector)
     }
 
@@ -45,13 +48,13 @@ class NewPrincipalDialog extends Page {
     }
 
     async getNumberOfItems() {
-        let items = XPATH.itemViewer + lib.H6_DISPLAY_NAME;
+        let items = XPATH.itemViewer + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         let elements = await this.getDisplayedElements(items);
         return elements.length;
     }
 
     getItemNames() {
-        let items = XPATH.itemViewer + lib.H6_DISPLAY_NAME;
+        let items = XPATH.itemViewer + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         return this.getTextInElements(items);
     }
 
@@ -79,9 +82,8 @@ class NewPrincipalDialog extends Page {
     }
 
     waitForProviderNameDisplayed(name) {
-        let selector = XPATH.container + XPATH.itemViewer + lib.itemByName(name);
+        let selector = XPATH.container + XPATH.itemViewer + itemLabelByName(name);
         return this.waitForElementDisplayed(selector, appConst.shortTimeout);
     }
 }
 module.exports = NewPrincipalDialog;
-

@@ -1,17 +1,17 @@
 /**
- * Created on 04/07/2018. updated on 31.08.2026
+ * Created on 04/07/2018.
  */
 const Page = require('../page');
-const {COMMON} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
-const WidgetSelectorDropdown = require('../components/selectors/widget.selector.dropdown')
+const WidgetSelectorDropdown = require('../components/selectors/widget.selector.dropdown');
+const PageWidgetContextWindowPanel = require('../wizardpanel/liveform/page.widget.context.window');
+const { COMMON } = require('../../libs/elements');
 
 const xpath = {
     scheduleWidgetItem: "//div[contains(@id,'ExtensionOnlinePropertiesItemView')]",
 };
 
 class BaseContextWindowPanel extends Page {
-
     async waitForScheduleWidgetItemNotDisplayed() {
         return this.waitForElementNotDisplayed(xpath.scheduleWidgetItem, appConst.mediumTimeout);
     }
@@ -26,8 +26,11 @@ class BaseContextWindowPanel extends Page {
             await this.waitForElementDisplayed(selector);
             return await this.getTextInInput(selector);
         } catch (err) {
-            await this.handleError('Cannot get selected option in widget selector dropdown', 'err_get_selected_option_widget_selector',
-                err);
+            await this.handleError(
+                'Cannot get selected option in widget selector dropdown',
+                'err_get_selected_option_widget_selector',
+                err,
+            );
         }
     }
 
@@ -35,11 +38,14 @@ class BaseContextWindowPanel extends Page {
     async clickOnWidgetSelectorDropdownHandle() {
         try {
             await this.waitForWidgetSelectorDropDownHandleDisplayed();
-            await this.pause(300);
             await this.clickOnElement(this.widgetSelectorDropdownHandle);
-            await this.pause(700);
+            await this.pause(300);
         } catch (err) {
-            await this.handleError('Tried to click on Widget Selector dropdown handle.', 'err_widget_selector_dropdown_handle', err);
+            await this.handleError(
+                'Tried to click on Widget Selector dropdown handle.',
+                'err_widget_selector_dropdown_handle',
+                err,
+            );
         }
     }
 
@@ -47,9 +53,26 @@ class BaseContextWindowPanel extends Page {
         try {
             await this.waitForElementDisplayed(this.widgetSelectorDropdownHandle, appConst.mediumTimeout);
         } catch (err) {
-            await this.refresh();
-            await this.pause(2000);
-            await this.waitForElementDisplayed(this.widgetSelectorDropdownHandle, appConst.shortTimeout);
+            await this.handleError(
+                'Widget Selector dropdown handle is not displayed.',
+                'err_widget_selector_dropdown_handle_displayed',
+                err,
+            );
+        }
+    }
+
+    async clickOnWidgetSelectorDropdownOption(option) {
+        try {
+            let widgetSelectorDropdown = new WidgetSelectorDropdown();
+            await this.clickOnWidgetSelectorDropdownHandle();
+            await widgetSelectorDropdown.clickOnOptionByDisplayName(option);
+            await this.pause(900);
+        } catch (err) {
+            await this.handleError(
+                `Error occurred in widget selector dropdown, option ${option}`,
+                'err_click_widget_option',
+                err,
+            );
         }
     }
 
@@ -59,11 +82,95 @@ class BaseContextWindowPanel extends Page {
             let widgetSelectorDropdown = new WidgetSelectorDropdown();
             await this.clickOnWidgetSelectorDropdownHandle();
             await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.VERSION_HISTORY);
-            await this.pause(900);
         } catch (err) {
-            let screenshot = await this.saveScreenshotUniqueName('err_open_versions');
-            throw new Error(`Error occurred in widget selector dropdown, Version History, screenshot ${screenshot}: ` + err);
+            await this.handleError('Tried to open Version History widget', 'err_open_version_history_widget', err);
         }
+    }
+
+    async selectItemInWidgetSelector(itemName) {
+        try {
+            let widgetSelectorDropdown = new WidgetSelectorDropdown();
+            await this.clickOnWidgetSelectorDropdownHandle();
+            await widgetSelectorDropdown.clickOnOptionByDisplayName(itemName);
+            await this.pause(300);
+        } catch (err) {
+            await this.handleError(`Widget selector dropdown - tried to open ${itemName} : `, 'err_open_widget', err);
+        }
+    }
+
+    async openPageWidget() {
+        try {
+            let widgetSelectorDropdown = new WidgetSelectorDropdown();
+            await this.clickOnWidgetSelectorDropdownHandle();
+            await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.PAGE);
+            await this.pause(300);
+            return new PageWidgetContextWindowPanel();
+        } catch (err) {
+            await this.handleError(`Tried to open Page Widget. `, 'err_open_page_widget', err);
+        }
+    }
+
+    async getWidgetSelectorDropdownOptions() {
+        let widgetSelectorDropdown = new WidgetSelectorDropdown();
+        return await widgetSelectorDropdown.getOptionsName();
+    }
+
+    //clicks on dropdown handle and select the 'Dependencies' menu item
+    async openDependenciesWidget() {
+        let widgetSelectorDropdown = new WidgetSelectorDropdown();
+        await this.clickOnWidgetSelectorDropdownHandle();
+        await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.DEPENDENCIES);
+    }
+
+    async openLayers() {
+        try {
+            let widgetSelectorDropdown = new WidgetSelectorDropdown();
+            await this.clickOnWidgetSelectorDropdownHandle();
+            await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.LAYERS);
+        } catch (err) {
+            await this.handleError('Tried to open Layers widget', 'err_open_layers_widget', err);
+        }
+    }
+
+    async openDetailsWidget() {
+        try {
+            let widgetSelectorDropdown = new WidgetSelectorDropdown();
+            let option = await this.getSelectedOptionInWidgetSelectorDropdown();
+            if (option !== 'Details') {
+                await this.clickOnWidgetSelectorDropdownHandle();
+                await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.DETAILS);
+            }
+        } catch (err) {
+            await this.handleError('Tried to open Details widget', 'err_open_details_widget', err);
+        }
+    }
+
+    async getSelectedOptionsDisplayName() {
+        let widgetSelectorDropdown = new WidgetSelectorDropdown();
+        return await widgetSelectorDropdown.getSelectedOption();
+    }
+
+    getPanelWidth(width) {
+        let value = width.substring(0, width.indexOf('px'));
+        const parsed = Number(value);
+        if (isNaN(parsed)) {
+            return false;
+        }
+        return parsed;
+    }
+
+    async waitForWidgetSelected(optionName) {
+        let widgetSelectorDropdown = new WidgetSelectorDropdown();
+        await this.getBrowser().waitUntil(
+            async () => {
+                let result = await widgetSelectorDropdown.getSelectedOption();
+                return result === optionName;
+            },
+            {
+                timeout: appConst.shortTimeout,
+                timeoutMsg: `Option ${optionName} was not selected in widget selector dropdown`,
+            },
+        );
     }
 
     async openPublishReportWidget() {
@@ -90,49 +197,11 @@ class BaseContextWindowPanel extends Page {
         }
     }
 
-
-    async selectItemInWidgetSelector(itemName) {
-        let widgetSelectorDropdown = new WidgetSelectorDropdown();
-        await this.clickOnWidgetSelectorDropdownHandle();
-        await widgetSelectorDropdown.typeTextInSearchInput(itemName)
-        await widgetSelectorDropdown.clickOnOptionByDisplayName(itemName);
-    }
-
-    async getWidgetSelectorDropdownOptions() {
-        let widgetSelectorDropdown = new WidgetSelectorDropdown();
-        return await widgetSelectorDropdown.getOptionsName();
-    }
-
     //clicks on dropdown handle and select the 'Dependencies' menu item
     async openDependencies() {
         let widgetSelectorDropdown = new WidgetSelectorDropdown();
         await this.clickOnWidgetSelectorDropdownHandle();
         await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.DEPENDENCIES);
-    }
-
-    async openLayers() {
-        try {
-            let widgetSelectorDropdown = new WidgetSelectorDropdown();
-            await this.clickOnWidgetSelectorDropdownHandle();
-            await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.LAYERS);
-        } catch (err) {
-            await this.handleError('Tried to open Layers widget', 'err_open_layers_widget', err);
-        }
-    }
-
-    async openDetailsWidget() {
-        try {
-            let widgetSelectorDropdown = new WidgetSelectorDropdown();
-            await this.clickOnWidgetSelectorDropdownHandle();
-            await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.DETAILS);
-        } catch (err) {
-            await this.handleError('Tried to open Details widget', 'err_open_details_widget', err);
-        }
-    }
-
-    async clickOnEmulatorOptionsItem() {
-        let widgetSelectorDropdown = new WidgetSelectorDropdown();
-        await widgetSelectorDropdown.clickOnOptionByDisplayName(appConst.WIDGET_SELECTOR_OPTIONS.EMULATOR);
     }
 
     async openVariants() {
@@ -144,31 +213,6 @@ class BaseContextWindowPanel extends Page {
         } catch (err) {
             await this.handleError('Tried to open Variants Widget', 'err_variants', err);
         }
-    }
-
-
-    async getSelectedOptionsDisplayName() {
-        let widgetSelectorDropdown = new WidgetSelectorDropdown();
-        return await widgetSelectorDropdown.getSelectedOption();
-    }
-
-    getPanelWidth(width) {
-        let value = width.substring(0, width.indexOf('px'));
-        const parsed = Number(value);
-        if (isNaN(parsed)) {
-            return false;
-        }
-        return parsed;
-    }
-
-    async waitForWidgetDropdownRoleAttribute(expectedValue) {
-        let locator = this.widgetSelectorDropdownHandle;
-        await this.waitForAttributeValue(locator, appConst.ACCESSIBILITY_ATTRIBUTES.ROLE, expectedValue);
-    }
-
-    async isOpened() {
-        let width = await this.getWindowWidth();
-        return width > 1920;
     }
 }
 

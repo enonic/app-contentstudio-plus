@@ -43,7 +43,7 @@ class LoginPage extends Page {
         return await this.clickOnLoginButton();
     }
 
-    async isLoaded() {
+    async isLoaded(){
         let usernameInput = await this.findElement(this.usernameInput);
         return await usernameInput.isDisplayed();
     }

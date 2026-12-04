@@ -2,7 +2,7 @@
  * Created on 10/09/2020.
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {BUTTONS} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 
 const XPATH = {
@@ -21,7 +21,7 @@ const XPATH = {
 class LayersContentTreeDialog extends Page {
 
     get cancelButtonTop() {
-        return XPATH.container + lib.CANCEL_BUTTON_TOP;
+        return XPATH.container + BUTTONS.buttonAriaLabel('Close');
     }
 
     async clickOnCancelButtonTop() {
@@ -98,4 +98,3 @@ class LayersContentTreeDialog extends Page {
 }
 
 module.exports = LayersContentTreeDialog;
-

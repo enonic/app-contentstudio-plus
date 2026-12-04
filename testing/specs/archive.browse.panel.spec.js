@@ -15,10 +15,9 @@ const ArchiveDeleteDialog = require('../page_objects/archive/archive.delete.dial
 const ArchiveDetailsWidgetContentSection = require('../page_objects/archive/archive.details.widget.content.section');
 const ArchiveBrowseContextPanel = require('../page_objects/archive/archive.browse.context.panel');
 const ArchivedContentVersionsWidget = require('../page_objects/archive/archived.content.versions.widget');
-const CompareContentVersionsDialog = require('../page_objects/compare.content.versions.dialog');
 const ArchiveContextWindowPanel = require('../page_objects/browsepanel/detailspanel/archive.context.window.panel');
 
-describe('archive.browse.panel.spec: tests for archive browse panel and selection controller', function () {
+describe('archive.browse.panel.spec: tests for Archive browse panel - toolbar buttons, context panel widgets, deleting archived items', function () {
     this.timeout(appConst.SUITE_TIMEOUT);
     // setup standalone mode if WDIO is not defined:
     if (typeof browser === 'undefined') {
@@ -28,7 +27,7 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
     let FOLDER1;
     let FOLDER2;
 
-    it(`Precondition: new folder should be added`,
+    it(`Precondition: two new folders should be added`,
         async () => {
             let displayName1 = appConst.generateRandomName('folder');
             let displayName2 = appConst.generateRandomName('folder');
@@ -38,7 +37,7 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
             await studioUtils.doAddFolder(FOLDER2);
         });
 
-    it(`WHEN the 'Select all' checkbox is selected THEN the 'Delete' and 'Restore' buttons should be enabled`,
+    it(`GIVEN two folders have been archived WHEN 'Select all' checkbox has been clicked in Archive THEN 'Delete' and 'Restore' buttons get enabled AND get disabled after the selection is cleared`,
         async () => {
             let contentBrowsePanel = new ContentBrowsePanel();
             let deleteContentDialog = new DeleteContentDialog();
@@ -68,10 +67,9 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
             await archiveBrowsePanel.waitForRestoreButtonDisabled();
         });
 
-
     // Verify Dependencies widget should not be present in Archive #1667
     //  https://github.com/enonic/app-contentstudio-plus/issues/1667
-    it(`GIVEN existing folder is selected WHEN widget dropdown selector has been expanded THEN Dependencies option should not be displayed in the dropdown list`,
+    it(`GIVEN archived folder is selected in Archive WHEN widget selector dropdown has been expanded THEN 'Dependencies' option should not be displayed AND 'Details', 'Version history', 'Publishing report' options should be displayed`,
         async () => {
             // 1. Navigate to 'Archive Browse Panel' and check the archived content:
             await studioUtils.openArchivePanel();
@@ -88,10 +86,9 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
                 `'Version history' option should be displayed`);
             assert.ok(actualOptions.includes(appConst.WIDGET_SELECTOR_OPTIONS.DETAILS), `'Details' option should be displayed`);
             assert.ok(actualOptions.includes(appConst.WIDGET_SELECTOR_OPTIONS.PUBLISHING_REPORT), `' Publishing report' option should be displayed`);
-
         });
 
-    it("WHEN existing folder has been selected THEN expected path and status should be displayed in the details content section",
+    it("WHEN archived folder has been selected in Archive THEN 'Archived' status and the display name should be displayed in the Details widget",
         async () => {
             await studioUtils.openArchivePanel();
             let archiveBrowsePanel = new ArchiveBrowsePanel();
@@ -110,7 +107,7 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
             assert.equal(actualDisplayName, FOLDER1.displayName, "Expected content name should be displayed in the content section");
         });
 
-    it("GIVEN a folder is selected WHEN the folder has been unselected THEN Item Statistics panel should be cleared",
+    it("GIVEN archived folder is selected in Archive WHEN the folder has been unselected THEN the preview toolbar should not be displayed in Item Statistics panel",
         async () => {
             // 1. Navigate to 'Archive Browse Panel' and click on a checkbox of an archived folder:
             await studioUtils.openArchivePanel();
@@ -128,36 +125,7 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
             await archiveItemStatisticsPanel.waitForPreviewWidgetDropdownNotDisplayed();
         });
 
-    it.skip("GIVEN 'Edited' and 'Created' items have been checked in Versions Widget WHEN 'Compare Versions' button has been clicked THEN Compare Content Versions dialog should be loaded",
-        async () => {
-            let archiveBrowseContextPanel = new ArchiveBrowseContextPanel()
-            let archivedContentVersionsWidget = new ArchivedContentVersionsWidget();
-            let compareContentVersionsDialog = new CompareContentVersionsDialog();
-            // 1. Navigate to 'Archive Browse Panel' and click on a checkbox of a archived folder:
-            await studioUtils.openArchivePanel();
-            let archiveBrowsePanel = new ArchiveBrowsePanel();
-            // 1. Click on the row and select an item:
-            await archiveBrowsePanel.clickOnRowByDisplayName(FOLDER1.displayName);
-            // 2. Open Versions widget:
-            await archiveBrowseContextPanel.openVersionHistory();
-            // 3. Check 'Edited' and 'Created' items:
-            await archivedContentVersionsWidget.clickOnVersionItemByHeader(appConst.VERSIONS_ITEM_HEADER.EDITED, 0);
-            await archivedContentVersionsWidget.clickOnCompareChangesCheckboxByHeader(appConst.VERSIONS_ITEM_HEADER.EDITED, 0);
-            await archivedContentVersionsWidget.clickOnVersionItemByHeader(appConst.VERSIONS_ITEM_HEADER.CREATED, 0);
-            await archivedContentVersionsWidget.clickOnCompareChangesCheckboxByHeader(appConst.VERSIONS_ITEM_HEADER.CREATED, 0);
-            // 4. Click on 'Compare Versions' button
-            await archivedContentVersionsWidget.clickOnCompareVersionsButton();
-            // 5. The modal dialog should be loaded:
-            await compareContentVersionsDialog.waitForDialogOpened();
-            // 6. Click on Left dropdown handle:
-            await compareContentVersionsDialog.clickOnLeftDropdownHandle();
-            await studioUtils.saveScreenshot('compare_versions_dlg_archived_options');
-            // 7. Verify that option with 'Archived' icon should be present in the dropdown list:
-            let result = await compareContentVersionsDialog.getArchivedOptionsInDropdownList()
-            assert.equal(result.length, 1, `One item with 'archived-icon' should be present in the selector options`);
-        });
-
-    it.skip("WHEN 'Edited' item has been clicked in Versions Widget THEN Restore button should not be displayed in the Versions widget",
+    it("GIVEN Versions widget is opened for archived folder WHEN 'Created' version item has been selected THEN 'Restore' button should not be displayed AND 'Show changes' button gets visible after selecting 'Renamed' item",
         async () => {
             let archiveBrowseContextPanel = new ArchiveBrowseContextPanel()
             let archivedContentVersionsWidget = new ArchivedContentVersionsWidget();
@@ -169,12 +137,16 @@ describe('archive.browse.panel.spec: tests for archive browse panel and selectio
             // 2. Open Versions widget:
             await archiveBrowseContextPanel.openVersionHistory();
             // 3. Check 'Edited' item:
-            await archivedContentVersionsWidget.clickOnVersionItemByHeader(appConst.VERSIONS_ITEM_HEADER.EDITED, 0);
-            await archivedContentVersionsWidget.clickOnCompareChangesCheckboxByHeader(appConst.VERSIONS_ITEM_HEADER.EDITED, 0);
+            await archivedContentVersionsWidget.clickOnVersionItemByHeader(appConst.VERSIONS_ITEM_HEADER.CREATED, 0);
+            await archivedContentVersionsWidget.clickOnCompareChangesCheckboxByHeader(appConst.VERSIONS_ITEM_HEADER.CREATED, 0);
             await archivedContentVersionsWidget.waitForRestoreButtonNotDisplayed();
+
+            await archivedContentVersionsWidget.clickOnVersionItemByHeader(appConst.VERSIONS_ITEM_HEADER.RENAMED, 0);
+            await archivedContentVersionsWidget.clickOnCompareChangesCheckboxByHeader(appConst.VERSIONS_ITEM_HEADER.RENAMED, 0);
+            await archivedContentVersionsWidget.waitForShowChangesButtonDisplayed();
         });
 
-    it(`GIVEN 2 folders are selected AND selection controller has been clicked WHEN both folders have been deleted THEN selection controller(circle) gets not visible`,
+    it(`GIVEN 2 archived folders are selected in Archive WHEN the deleting has been confirmed in 'Confirm delete' dialog THEN both folders should not be displayed in Archive`,
         async () => {
             let archiveDeleteDialog = new ArchiveDeleteDialog();
             let archiveBrowsePanel = new ArchiveBrowsePanel();

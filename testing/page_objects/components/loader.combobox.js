@@ -2,7 +2,7 @@
  * Created on 01.12.2017.
  */
 const Page = require('../page');
-const lib = require('../../libs/elements');
+const {DROPDOWN} = require('../../libs/elements');
 const appConst = require('../../libs/app_const');
 
 const XPATH = {
@@ -13,11 +13,11 @@ const XPATH = {
 class LoaderComboBox extends Page {
 
     get optionsFilterInput() {
-        return XPATH.container + lib.COMBO_BOX_OPTION_FILTER_INPUT;
+        return XPATH.container + DROPDOWN.OPTION_FILTER_INPUT;
     }
 
     async selectOption(optionDisplayName) {
-        let optionSelector = lib.slickRowByDisplayName(XPATH.container, optionDisplayName);
+        let optionSelector = XPATH.container + DROPDOWN.optionByDisplayName(optionDisplayName);
         await this.getBrowser().waitUntil(async () => {
             return await this.isElementDisplayed(optionSelector);
         }, {timeout: appConst.longTimeout, timeoutMsg: 'option was not found! ' + optionDisplayName});
@@ -27,7 +27,7 @@ class LoaderComboBox extends Page {
     }
 
     async selectOptionByName(optionName) {
-        let optionSelector = lib.slickRowByName(XPATH.container, optionName);
+        let optionSelector = XPATH.container + DROPDOWN.optionByName(optionName);
         await this.getBrowser().waitUntil(async () => {
             return await this.isElementDisplayed(optionSelector);
         }, {timeout: appConst.longTimeout, timeoutMsg: 'option was not found! ' + optionName});
@@ -37,7 +37,7 @@ class LoaderComboBox extends Page {
 
     async typeTextAndSelectOption(optionDisplayName, xpath) {
         try {
-            let optionSelector = lib.slickRowByDisplayName(XPATH.container, optionDisplayName);
+            let optionSelector = XPATH.container + DROPDOWN.optionByDisplayName(optionDisplayName);
             if (xpath === undefined) {
                 xpath = '';
             }
@@ -59,7 +59,7 @@ class LoaderComboBox extends Page {
     }
 
     async getOptionDisplayNames(xpath) {
-        let locator = lib.SLICK_VIEW_PORT + lib.H6_DISPLAY_NAME;
+        let locator = DROPDOWN.LISTBOX_OPTIONS_DIV + DROPDOWN.ITEM_LABEL_NAME_SPAN;
         if (xpath === undefined) {
             xpath = '';
         }
@@ -69,5 +69,3 @@ class LoaderComboBox extends Page {
 }
 
 module.exports = LoaderComboBox;
-
-

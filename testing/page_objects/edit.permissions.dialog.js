@@ -1,6 +1,6 @@
 const Page = require('./page');
 const appConst = require('../libs/app_const');
-const lib = require('../libs/elements');
+const {BUTTONS, TREE_GRID} = require('../libs/elements');
 const AccessControlComboBox = require('./components/selectors/access.control.combobox');
 const xpath = {
     container: `//div[contains(@id,'EditPermissionsDialog')]`,
@@ -58,17 +58,17 @@ class EditPermissionsDialog extends Page {
     }
 
     getDisplayNameOfSelectedPrincipals() {
-        let selector = xpath.container + lib.H6_DISPLAY_NAME;
+        let selector = xpath.container + TREE_GRID.CONTENT_LABEL_BLOCK + "//span[contains(@class,'font-semibold')]";
         return this.getTextInElements(selector);
     }
 
     getNameOfAccessControlEntries() {
-        let selector = xpath.container + xpath.aceSelectedOptions + lib.P_SUB_NAME;
+        let selector = xpath.container + xpath.aceSelectedOptions + "//small";
         return this.getTextInElements(selector);
     }
 
     removeAclEntry(principalName) {
-        let selector = xpath.container + xpath.aclEntryByName(principalName) + lib.REMOVE_ICON;
+        let selector = xpath.container + xpath.aclEntryByName(principalName) + BUTTONS.BUTTON_REMOVE_ICON;
         return this.clickOnElement(selector).catch(err => {
             this.saveScreenshot("err_remove_acl_entry");
             throw new Error("Error when remove acl entry " + err);
@@ -209,4 +209,3 @@ class EditPermissionsDialog extends Page {
 }
 
 module.exports = EditPermissionsDialog;
-

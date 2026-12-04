@@ -10,7 +10,6 @@ const XPATH = {
     container: "//div[contains(@role,'dialog') and descendant::h2[contains(.,'Publishing Wizard')]]",
     dialogTitle: "//h2[text()='Publishing Wizard']",
     dialogStateBarDiv: "//div[contains(@id,'DialogStateBar')]",
-    logMessageLink: "//div[contains(@class,'content-dialog-sub-title')]/a",
     publishScheduleForm: "//div[@data-component='PublishScheduleForm']",
     includeChildrenCheckbox:
         DIALOG_ITEMS.PRIMARY_DATA_COMPONENT +
@@ -24,9 +23,9 @@ const XPATH = {
     mainItemDivByName: (name) => DIALOG_ITEMS.PRIMARY_DATA_COMPONENT + DIALOG_ITEMS.mainItemRowByName(name),
     selectionStatusBar: "//div[@data-component='SelectionStatusBar']",
     inProgressStateEntryDiv:
-        "//div[@data-component='SelectionStatusBar']//div[@data-component='StatusBarErrorEntry' and descendant::*[@data-component='StatusIcon' and @aria-label='in-progress']]",
+        "//div[@data-component='SelectionStatusBar']//div[@data-component='StatusBarErrorEntry' and descendant::*[@data-component='StatusIcon' and @data-status='in-progress']]",
     invalidStateEntryDiv:
-        "//div[@data-component='SelectionStatusBar']//div[@data-component='StatusBarErrorEntry' and descendant::*[@data-component='StatusIcon' and @aria-label='invalid']]",
+        "//div[@data-component='SelectionStatusBar']//div[@data-component='StatusBarErrorEntry' and descendant::*[@data-component='StatusIcon' and @data-status='invalid']]",
     inProgressSpan: "//span[contains(@class,'font-semibold') and contains(text(),'In progress')]",
     invalidItemsSpan: "//span[contains(@class,'font-semibold') and contains(text(),'Invalid items')]",
     dependentItemToPublish: (displayName) =>
@@ -128,15 +127,6 @@ class ContentPublishDialog extends Page {
             await this.pause(1000);
         } catch (err) {
             await this.handleError(`Publish Dialog, click on 'Apply' button `, 'err_apply_button', err);
-        }
-    }
-
-    async clickOnLogMessageLink() {
-        try {
-            await this.waitForElementDisplayed(this.logMessageLink, appConst.mediumTimeout);
-            return await this.clickOnElement(this.logMessageLink);
-        } catch (err) {
-            await this.handleError(`Publish Dialog, log message input `, 'err_log_message_input', err);
         }
     }
 
@@ -862,11 +852,33 @@ class ContentPublishDialog extends Page {
         }
     }
 
-    // Returns 'ready', 'in-progress', or '' — read from aria-label of the SVG icon inside ContentLabel
+    // Returns 'ready', 'in-progress', or '' — read from data-status of the SVG icon inside ContentLabel
     async getWorkflowIconState(contentName) {
         const rowXpath = XPATH.container + XPATH.mainItemDivByName(contentName);
         const diffStatusBadge = new DiffStatusBadge(rowXpath);
         return await diffStatusBadge.getWorkflowIconState();
+    }
+
+    // Waits until the workflow icon of the main item gets the expected state: 'ready' or 'in-progress'
+    async waitForWorkflowIconState(contentName, expectedState) {
+        try {
+            await this.getBrowser().waitUntil(
+                async () => {
+                    let actualState = await this.getWorkflowIconState(contentName);
+                    return actualState === expectedState;
+                },
+                {
+                    timeout: appConst.mediumTimeout,
+                    timeoutMsg: `Workflow icon of '${contentName}' should be '${expectedState}'`,
+                },
+            );
+        } catch (err) {
+            await this.handleError(
+                `Publish Dialog, workflow icon of '${contentName}' should be '${expectedState}' `,
+                'err_publish_dialog_workflow_icon',
+                err,
+            );
+        }
     }
 }
 

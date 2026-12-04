@@ -1,6 +1,7 @@
-onlyBuiltDependencies:
-  - edgedriver
-  - geckodriver
+allowBuilds:
+  edgedriver: false
+  esbuild: false
+  geckodriver: false
 
 overrides:
   serialize-javascript@<7.0.5: '>=7.0.5'

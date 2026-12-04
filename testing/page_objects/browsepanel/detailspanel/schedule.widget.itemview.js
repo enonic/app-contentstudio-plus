@@ -3,33 +3,26 @@
  */
 const Page = require('../../page');
 const appConst = require('../../../libs/app_const');
-const lib = require('../../../libs/elements');
 
 const xpath = {
     container: `//div[contains(@id,'ExtensionView')]//div[contains(@id,'ExtensionOnlinePropertiesItemView')]`,
-    onlineFromFromProperty: "//dd[contains(.,'Online from')]/following-sibling::dt[1]",
-    onlineFromToProperty: "//dd[contains(.,'Online to')]/following-sibling::dt[1]",
+    onlineFromDescriptionTerm: "//dd[contains(.,'Online from')]/following-sibling::dt[1]", //<dt>
+    onlineToDescriptionTerm: "//dd[contains(.,'Online to')]/following-sibling::dt[1]",
     editScheduleButton: "//a[contains(@class,'edit-settings-link') and text()='Edit Schedule']",
 };
 
 class ScheduleItemView extends Page {
-
-    get scheduleValidationRecord() {
-        return xpath.scheduleForm + lib.OCCURRENCE_ERROR_BLOCK;
-    }
-
-    get onlineFromFromProperty() {
-        return xpath.container + xpath.onlineFromFromProperty;
+    get onlineFromDateTimeTerm() {
+        return xpath.container + xpath.onlineFromDescriptionTerm;
     }
 
     get editScheduleButton() {
         return xpath.container + xpath.editScheduleButton;
     }
 
-    get onlineFromToProperty() {
-        return xpath.container + xpath.onlineFromToProperty;
+    get onlineToDateTimeTerm() {
+        return xpath.container + xpath.onlineToDescriptionTerm;
     }
-
 
     waitForEditScheduleButtonDisplayed() {
         return this.waitForElementDisplayed(this.editScheduleButton, appConst.mediumTimeout);
@@ -39,19 +32,22 @@ class ScheduleItemView extends Page {
         return this.waitForElementNotDisplayed(this.editScheduleButton, appConst.mediumTimeout);
     }
 
-    async clickOnEditScheduleButton() {
+    async getOnlineFromDateTime() {
         try {
-            await this.waitForEditScheduleButtonDisplayed();
-            await this.clickOnElement(this.editScheduleButton);
-            await this.pause(300);
+            await this.waitForElementDisplayed(this.onlineFromDateTimeTerm, appConst.mediumTimeout);
+            return await this.getText(this.onlineFromDateTimeTerm);
         } catch (err) {
-            let screenshot = appConst.generateRandomName('widget_schedule_edit');
-            await this.saveScreenshot(screenshot);
-            throw new Error(`Properties Widget, Edit Schedule  ${screenshot} ` + err);
+            await this.handleError('OnlinePropertiesWidget - Online From Date/Time:', 'err_online_from_date_time', err);
+        }
+    }
+    async getOnlineToDateTime() {
+        try {
+            await this.waitForElementDisplayed(this.onlineToDateTimeTerm, appConst.mediumTimeout);
+            return await this.getText(this.onlineToDateTimeTerm);
+        } catch (err) {
+            await this.handleError('OnlinePropertiesWidget - Online to Date/Time:', 'err_online_to_date_time', err);
         }
     }
 }
 
 module.exports = ScheduleItemView;
-
-
