@@ -13,11 +13,47 @@ var TYPES = {
     'base:folder': {icon: {data: COLORED_SVG, mimeType: 'image/svg+xml', modifiedTime: '2026-02-02T00:00:00Z'}}
 };
 
+var LIVE_CONTENTS = {
+    original: {
+        _id: 'original',
+        _name: 'post',
+        _path: '/site/post',
+        displayName: 'Post',
+        type: 'myapp:article',
+        modifiedTime: '2026-03-01T10:00:00Z',
+        publish: {from: '2026-03-02T10:00:00Z', first: '2026-03-02T10:00:00Z'},
+        attachments: {}
+    },
+    'variant-1': {
+        _id: 'variant-1',
+        _name: 'variant-1',
+        _path: '/site/post/variant-1',
+        displayName: 'Post',
+        type: 'media:image',
+        variantOf: 'original',
+        modifiedTime: '2026-03-03T10:00:00Z',
+        publish: {},
+        attachments: {'photo.png': {name: 'photo.png', label: 'source', mimeType: 'image/png'}}
+    },
+    'variant-2': {
+        _id: 'variant-2',
+        _name: 'variant-2',
+        _path: '/site/post/variant-2',
+        displayName: 'Post',
+        type: 'base:folder',
+        variantOf: 'original',
+        modifiedTime: '2026-03-04T10:00:00Z',
+        publish: {},
+        attachments: {_thumbnail: {name: '_thumbnail', mimeType: 'image/png'}}
+    }
+};
+
 var contexts = [];
 var queries = [];
 var principalRequests = [];
 var queryResults = [];
 var versionRequests = [];
+var duplicates = [];
 
 assert.mock('/lib/xp/context', {
     run: function (context, callback) {
@@ -35,6 +71,9 @@ assert.mock('/lib/xp/content', {
     get: function (params) {
         if (params.key === 'missing' || params.versionId === 'missing') {
             return null;
+        }
+        if (LIVE_CONTENTS[params.key]) {
+            return LIVE_CONTENTS[params.key];
         }
         if (params.versionId === 'broken') {
             throw new Error('Blob record not found');
@@ -69,6 +108,13 @@ assert.mock('/lib/xp/content', {
                 {versionId: 'v1', timestamp: '2026-01-01T10:00:00Z'}
             ]
         };
+    },
+    duplicate: function (params) {
+        if (params.name === 'taken') {
+            throw new Error('Content already exists');
+        }
+        duplicates.push(params);
+        return {duplicatedContents: ['new-variant']};
     },
     getType: function (name) {
         return TYPES[name] || null;
@@ -638,4 +684,106 @@ exports.testVersionContentIsReadInProject = function () {
 
     assert.assertEquals(200, missing.status);
     assert.assertTrue(missing.body === null);
+};
+
+exports.testLiveContentIsReadInProject = function () {
+    var result = get({project: 'myproject', content: 'original'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertJsonEquals({
+        id: 'original',
+        name: 'post',
+        path: '/site/post',
+        displayName: 'Post',
+        type: 'myapp:article',
+        variantOf: null,
+        publish: {from: '2026-03-02T10:00:00Z', first: '2026-03-02T10:00:00Z'},
+        modifiedTime: '2026-03-01T10:00:00Z',
+        iconUrl: STUDIO_URL + '/_/archive?typeIcon=myapp%3Aarticle&v=2026-01-01T00%3A00%3A00Z&colorable=true'
+    }, result.body);
+    assert.assertEquals('com.enonic.cms.myproject', contexts[0].repository);
+    assert.assertEquals('draft', contexts[0].branch);
+    assert.assertTrue(contexts[0].attributes === undefined);
+
+    assert.assertEquals(404, get({project: 'myproject', content: 'missing'}).status);
+    assert.assertEquals(400, get({project: 'myproject', content: 'a b'}).status);
+    assert.assertEquals(400, get({content: 'original'}).status);
+};
+
+exports.testVariantsAreFoundByTheirOriginal = function () {
+    var result = get({project: 'myproject', variants: 'original'}, [
+        {total: 2, hits: [LIVE_CONTENTS['variant-2'], LIVE_CONTENTS['variant-1']]}
+    ]);
+
+    assert.assertEquals(200, result.status);
+    assert.assertJsonEquals(['variant-2', 'variant-1'], ids(result.body.contents));
+    assert.assertEquals('original', result.body.contents[0].variantOf);
+    assert.assertEquals("variantOf = 'original'", queries[0].query);
+    assert.assertEquals('modifiedTime DESC', queries[0].sort);
+    assert.assertEquals(-1, queries[0].count);
+    assert.assertTrue(contexts[0].attributes === undefined);
+
+    assert.assertEquals(
+        STUDIO_URL + '/_/archive?icon=variant-2&project=myproject&v=2026-03-04T10%3A00%3A00Z&archived=false',
+        result.body.contents[0].iconUrl
+    );
+    assert.assertEquals(
+        STUDIO_URL + '/_/archive?icon=variant-1&project=myproject&v=2026-03-03T10%3A00%3A00Z&archived=false',
+        result.body.contents[1].iconUrl
+    );
+    assert.assertTrue(result.body.contents[0].thumbnail === undefined);
+    assert.assertTrue(result.body.contents[1].isImage === undefined);
+
+    assert.assertJsonEquals([], get({project: 'myproject', variants: 'original'}).body.contents);
+    assert.assertEquals(400, get({project: 'myproject', variants: "x' OR 1"}).status);
+};
+
+exports.testVariantIsDuplicatedInProgress = function () {
+    duplicates = [];
+    var result = post({action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/site/post', name: 'summer'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals('new-variant', result.body.id);
+    assert.assertJsonEquals([{
+        contentId: 'original',
+        parent: '/site/post',
+        name: 'summer',
+        variant: true,
+        includeChildren: false,
+        workflow: {state: 'IN_PROGRESS', checks: {}}
+    }], duplicates);
+    assert.assertEquals('com.enonic.cms.myproject', contexts[0].repository);
+    assert.assertTrue(contexts[0].attributes === undefined);
+};
+
+exports.testFailedDuplicateIsReported = function () {
+    var result = post({action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/site/post', name: 'taken'});
+
+    assert.assertEquals(500, result.status);
+    assert.assertEquals('Content already exists', result.body.message);
+};
+
+exports.testDuplicateRejectsInvalidParams = function () {
+    duplicates = [];
+    var body = {action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/site/post', name: 'summer'};
+    var invalid = function (key, value) {
+        var copy = JSON.parse(JSON.stringify(body));
+        copy[key] = value;
+        return post(copy).status;
+    };
+
+    assert.assertEquals(400, invalid('contentId', 'a b'));
+    assert.assertEquals(400, invalid('parent', 'site/post'));
+    assert.assertEquals(400, invalid('name', ''));
+    assert.assertEquals(400, invalid('name', 'a/b'));
+    assert.assertEquals(400, invalid('project', '../other'));
+    assert.assertEquals(0, duplicates.length);
+};
+
+exports.testLiveIconIsReadInContentRoot = function () {
+    get({project: 'myproject', icon: 'missing', archived: 'false'});
+    assert.assertTrue(contexts[0].attributes === undefined);
+
+    get({project: 'myproject', icon: 'missing'});
+    assert.assertEquals(ARCHIVE_ROOT_PATH, contexts[0].attributes.contentRootPath);
 };
