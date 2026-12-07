@@ -55,7 +55,7 @@ export const CreateVariantDialog = ({
         if (!original || !validation.valid) return;
 
         const trimmed = name.trim();
-        duplicateAndEdit({contentId: original.id, parent: original.path, name: trimmed}, original.id, trimmed);
+        duplicateAndEdit({contentId: original.id, parent: original.path, name: trimmed});
         onOpenChange(false);
     }, [original, name, validation.valid, onOpenChange]);
 

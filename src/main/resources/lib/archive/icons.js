@@ -33,9 +33,10 @@ let typeIcons = {icons: {}, time: 0};
 
 const makeApiUrl = (baseUrl, params) => portalLib.apiUrl({api: `${app.name}:archive`, baseUrl, params});
 
-const withIconUrls = (items, project) => {
+const withIconUrls = (items, project, isLive) => {
     const urls = {
         project,
+        isLive: !!isLive,
         studio: adminLib.getToolUrl(STUDIO_APP, 'main'),
     };
 
@@ -54,7 +55,13 @@ const withIconUrls = (items, project) => {
 const resolveIconUrl = (item, urls) => {
     try {
         if (item.thumbnail || item.isImage) {
-            return makeApiUrl(urls.studio, {icon: item.id, project: urls.project, v: item.modifiedTime || ''});
+            const params = {icon: item.id, project: urls.project, v: item.modifiedTime || ''};
+
+            if (urls.isLive) {
+                params.archived = 'false';
+            }
+
+            return makeApiUrl(urls.studio, params);
         }
 
         return makeTypeIconUrl(item.type, urls.studio);

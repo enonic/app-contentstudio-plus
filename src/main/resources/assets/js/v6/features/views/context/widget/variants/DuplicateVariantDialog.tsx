@@ -34,7 +34,7 @@ export const DuplicateVariantDialog = ({
         if (!variant.variantOf) return;
 
         const name = getNextAvailableVariantName(siblings);
-        duplicateAndEdit({contentId: variant.id, parent: parentPath(variant.path), name}, variant.variantOf, name);
+        duplicateAndEdit({contentId: variant.id, parent: parentPath(variant.path), name});
         onOpenChange(false);
     }, [variant, siblings, onOpenChange]);
 

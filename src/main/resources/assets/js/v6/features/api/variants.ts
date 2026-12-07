@@ -1,7 +1,9 @@
 import {requestJson} from '@enonic/ui-utils/request';
+import {getActiveProjectName} from '../../../shared/project';
 import type {ContentListJson, ContentSummaryJson} from '../../../resource/json/ContentSummaryJson';
 import {toVariantContent, type VariantContent} from '../shared/content/variantContent';
-import {CONTENT_ROOT, getCmsRestUrl, withParams} from './cms';
+import {getArchiveUrl, postArchive} from './archive';
+import {withParams} from './cms';
 
 export type DuplicateParams = {
     contentId: string;
@@ -14,20 +16,20 @@ const rethrow = (error: Error): never => {
 };
 
 export function fetchContent(contentId: string): Promise<VariantContent> {
-    const url = withParams(getCmsRestUrl(CONTENT_ROOT, ''), {id: contentId});
+    const url = withParams(getArchiveUrl(), {project: getActiveProjectName(), content: contentId});
 
     return requestJson<ContentSummaryJson>(url).match(toVariantContent, rethrow);
 }
 
 export function fetchVariants(contentId: string): Promise<VariantContent[]> {
-    const url = withParams(getCmsRestUrl(CONTENT_ROOT, 'findVariants'), {id: contentId, from: 0, size: -1});
+    const url = withParams(getArchiveUrl(), {project: getActiveProjectName(), variants: contentId});
 
     return requestJson<ContentListJson>(url).match((json) => json.contents.map(toVariantContent), rethrow);
 }
 
-export function duplicateAsVariant({contentId, parent, name}: DuplicateParams): Promise<string> {
-    return requestJson<{taskId: string}>(getCmsRestUrl(CONTENT_ROOT, 'duplicate'), {
-        method: 'POST',
-        body: {contents: [{contentId, includeChildren: false, variant: true, parent, name}]},
-    }).match((json) => json.taskId, rethrow);
+/** Creates the variant and resolves with its id. */
+export async function duplicateAsVariant({contentId, parent, name}: DuplicateParams): Promise<string> {
+    const {id} = await postArchive<{id: string}>('duplicateVariant', {contentId, parent, name});
+
+    return id;
 }
