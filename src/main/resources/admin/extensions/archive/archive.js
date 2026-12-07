@@ -18,7 +18,7 @@ function handleGet(req) {
             path: 'styles/main.css'
         }),
         configScriptId: 'extension-archive-config-json',
-        configAsJson: JSON.stringify(configLib.getConfig(req.locales), null, 4).replace(/<(\/?script|!--)/gi, "\\u003C$1"),
+        configAsJson: JSON.stringify(configLib.getConfig(req.locales), null, 4).replace(/</g, '\\u003C'),
     };
 
     return {
