@@ -10,17 +10,17 @@ import {
     shouldCollapseContextInitially,
 } from '@enonic/lib-contentstudio/v6/shared/app-state/browsePanels.store';
 import {$activeWidgetId} from '@enonic/lib-contentstudio/v6/widgets/context-panel/model/contextWidgets.store';
-import {ArchiveBrowseItemPanel} from './ArchiveBrowseItemPanel';
 import {ArchiveBrowseToolbarElement} from './ArchiveBrowseToolbar';
-import {toLegacyViewItem} from './ArchiveLegacyContent';
 import {subscribeToArchiveEvents} from './shared/events';
 import {$activeProject} from './shared/project';
 import {loadArchiveItems, removeArchiveItems} from './v6/features/store/archive-list';
+import {showPreview} from './v6/features/store/archive-preview';
 import {refreshArchiveSearchFacets, resetArchiveSearch} from './v6/features/store/archive-search';
 import {$currentIds, clearSelection, getCurrentItems} from './v6/features/store/archive-selection';
 import {ArchiveTreeListElement} from './v6/features/views/browse/archive/ArchiveTreeListElement';
 import {ArchiveTreeListToolbarElement} from './v6/features/views/browse/archive/ArchiveTreeListToolbar';
 import {ArchiveFilterPanelElement} from './v6/features/views/browse/filter/ArchiveFilterPanel';
+import {ArchivePreviewElement} from './v6/features/views/browse/preview/ArchivePreviewElement';
 import {ARCHIVE_CONTEXT_PANEL, registerArchiveContextWidgets} from './v6/features/views/context/archiveContextWidgets';
 
 const MOBILE_MODE_CLASS = 'mobile-mode';
@@ -34,8 +34,6 @@ export class ArchiveBrowsePanel
 
     private readonly archiveTreeList: ArchiveTreeListElement;
 
-    private readonly previewPanel: ArchiveBrowseItemPanel;
-
     constructor() {
         super('responsive-browse-panel archive-browse-panel');
 
@@ -46,12 +44,10 @@ export class ArchiveBrowsePanel
         this.listPanel.appendChild(new ArchiveTreeListToolbarElement());
         this.listPanel.appendChild(this.archiveTreeList);
 
-        this.previewPanel = new ArchiveBrowseItemPanel();
-
         this.appendChild(new ArchiveBrowseToolbarElement());
         this.appendChild(new BrowseLayoutElement({
             gridPanel: this.listPanel,
-            previewPanel: this.previewPanel,
+            previewPanel: new ArchivePreviewElement(),
             filterPanel: new ArchiveFilterPanelElement(),
             storageId: 'archive-layout',
             contextPanel: ARCHIVE_CONTEXT_PANEL,
@@ -69,8 +65,7 @@ export class ArchiveBrowsePanel
         let recentlySelected = false;
 
         const updatePreview = (): void => {
-            const last = getCurrentItems().at(-1);
-            this.previewPanel.togglePreviewForItem(last ? toLegacyViewItem(last) : undefined);
+            showPreview(getCurrentItems().at(-1) ?? null);
         };
 
         $currentIds.listen(() => {
