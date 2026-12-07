@@ -27,7 +27,12 @@ const readMediaType = (response: Response): string => response.headers.get('cont
  * Probes the urls in order and answers with the first one that can render the content.
  * Answers `undefined` when the signal is aborted.
  */
-export async function resolvePreview(urls: string[], auto: boolean, signal: AbortSignal): Promise<PreviewView | undefined> {
+export async function resolvePreview(
+    urls: string[],
+    auto: boolean,
+    requestId: number,
+    signal: AbortSignal,
+): Promise<PreviewView | undefined> {
     let data: PreviewData = {};
     let status = 0;
 
@@ -56,7 +61,7 @@ export async function resolvePreview(urls: string[], auto: boolean, signal: Abor
             }
 
             if (ok || (!auto && status !== STATUS_CANNOT_RENDER)) {
-                return {kind: 'frame', url: frameUrl, mediaType};
+                return {kind: 'frame', url: frameUrl, mediaType, requestId};
             }
         }
     } catch {

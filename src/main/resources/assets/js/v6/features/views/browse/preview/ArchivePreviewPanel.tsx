@@ -44,6 +44,7 @@ export const ArchivePreviewPanel = (): ReactElement => {
     const hasContent = useStore($previewContent) != null;
     const isMobile = useStore($contextPanelMode) === 'mobile';
     const noSelectionText = useI18n('panel.noselection');
+    const frameTitle = useI18n('wcag.preview.frame.label');
     const frameRef = useRef<HTMLIFrameElement>(null);
 
     const isFrame = view.kind === 'frame';
@@ -80,8 +81,9 @@ export const ArchivePreviewPanel = (): ReactElement => {
                     {isFrame && (
                         <iframe
                             ref={frameRef}
-                            key={view.url}
+                            key={view.requestId}
                             src={view.url}
+                            title={frameTitle}
                             data-media-type={view.mediaType}
                             className="block size-full border-0 bg-surface-neutral"
                             onLoad={handleLoad}

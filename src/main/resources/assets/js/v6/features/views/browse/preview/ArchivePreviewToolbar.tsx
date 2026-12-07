@@ -22,13 +22,14 @@ export const ArchivePreviewToolbar = (): ReactElement => {
     const statusLabel = useI18n('status.archived');
     const versionHistoryLabel = useI18n('wcag.preview.toolbar.versionHistory.label');
     const refreshLabel = useI18n('action.refresh');
+    const toolbarLabel = useI18n('wcag.preview.toolbar.label');
     const isFrameReady = useStore($isPreviewFrameReady);
 
     return (
         <Toolbar>
             <Toolbar.Container
                 data-component={ARCHIVE_PREVIEW_TOOLBAR_NAME}
-                aria-label="Preview toolbar"
+                aria-label={toolbarLabel}
                 className="@container bg-surface-neutral h-15 py-3.75 px-5 flex items-center justify-between border-b border-bdr-soft"
             >
                 <Toolbar.Item asChild>

@@ -11,7 +11,7 @@ export type PreviewMode = {
 
 export type PreviewView =
     | {kind: 'empty'}
-    | {kind: 'frame'; url: string; mediaType: string}
+    | {kind: 'frame'; url: string; mediaType: string; requestId: number}
     | {kind: 'message'; messages: string[]};
 
 export type PreviewData = {

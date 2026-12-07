@@ -31,6 +31,7 @@ export const $isPreviewFrameReady = computed(
 let controller: AbortController | undefined;
 let isModesRequested = false;
 let isResolving = false;
+let lastRequestId = 0;
 
 const toOrder = (json: PreviewExtensionJson): number => {
     const order = parseInt(json.config?.order ?? '', 10);
@@ -78,12 +79,14 @@ export function refreshPreview(): void {
     const auto = mode.name === AUTO_MODE_NAME;
     const modes = auto ? $previewModes.get().filter((candidate) => candidate.auto) : [mode];
     const current = new AbortController();
+    const requestId = ++lastRequestId;
     controller = current;
 
     isResolving = true;
     $isPreviewLoading.set(true);
 
-    void resolvePreview(modes.map((candidate) => toPreviewUrl(candidate, content, auto)), auto, current.signal).then((view) => {
+    const urls = modes.map((candidate) => toPreviewUrl(candidate, content, auto));
+    void resolvePreview(urls, auto, requestId, current.signal).then((view) => {
         if (!view || current.signal.aborted) {
             return;
         }
@@ -98,6 +101,11 @@ export function refreshPreview(): void {
 }
 
 export function showPreview(content: ArchivedContent | null): void {
+    const current = $previewContent.get();
+    if (content?.id === current?.id && content?.path === current?.path) {
+        return;
+    }
+
     $previewContent.set(content);
     refreshPreview();
 }
