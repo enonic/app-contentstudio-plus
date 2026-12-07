@@ -54,6 +54,7 @@ var principalRequests = [];
 var queryResults = [];
 var versionRequests = [];
 var duplicates = [];
+var existsRequests = [];
 
 assert.mock('/lib/xp/context', {
     run: function (context, callback) {
@@ -109,9 +110,13 @@ assert.mock('/lib/xp/content', {
             ]
         };
     },
+    exists: function (params) {
+        existsRequests.push(params);
+        return params.key === '/site/post/taken' || params.key === '/taken';
+    },
     duplicate: function (params) {
-        if (params.name === 'taken') {
-            throw new Error('Content already exists');
+        if (params.name === 'broken') {
+            throw new Error('Duplicate failed');
         }
         duplicates.push(params);
         return {duplicatedContents: ['new-variant']};
@@ -756,11 +761,24 @@ exports.testVariantIsDuplicatedInProgress = function () {
     assert.assertTrue(contexts[0].attributes === undefined);
 };
 
-exports.testFailedDuplicateIsReported = function () {
+exports.testTakenNameIsConflict = function () {
+    duplicates = [];
+    existsRequests = [];
     var result = post({action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/site/post', name: 'taken'});
 
+    assert.assertEquals(409, result.status);
+    assert.assertEquals('Content named "taken" already exists in /site/post', result.body.message);
+    assert.assertJsonEquals([{key: '/site/post/taken'}], existsRequests);
+    assert.assertEquals(0, duplicates.length);
+
+    assert.assertEquals(409, post({action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/', name: 'taken'}).status);
+};
+
+exports.testFailedDuplicateIsReported = function () {
+    var result = post({action: 'duplicateVariant', project: 'myproject', contentId: 'original', parent: '/site/post', name: 'broken'});
+
     assert.assertEquals(500, result.status);
-    assert.assertEquals('Content already exists', result.body.message);
+    assert.assertEquals('Duplicate failed', result.body.message);
 };
 
 exports.testDuplicateRejectsInvalidParams = function () {

@@ -47,26 +47,34 @@ const serveVariants = (project, contentId) => {
     return common.ok({contents: toItems((result || {}).hits || [], project)});
 };
 
+const childPath = (parent, name) => (parent === '/' ? '' : parent) + '/' + name;
+
+const jsonError = (status, message) => ({
+    status,
+    contentType: 'application/json',
+    body: {message},
+});
+
 const duplicate = (project, contentId, parent, name) => {
     try {
-        const result = common.runInProject(project, () =>
-            contentLib.duplicate({
+        return common.runInProject(project, () => {
+            if (contentLib.exists({key: childPath(parent, name)})) {
+                return jsonError(409, `Content named "${name}" already exists in ${parent}`);
+            }
+
+            const result = contentLib.duplicate({
                 contentId,
                 parent,
                 name,
                 variant: true,
                 includeChildren: false,
                 workflow: {state: IN_PROGRESS, checks: {}},
-            })
-        );
+            });
 
-        return common.ok({id: result.duplicatedContents[0]});
+            return common.ok({id: result.duplicatedContents[0]});
+        });
     } catch (e) {
-        return {
-            status: 500,
-            contentType: 'application/json',
-            body: {message: String((e && e.message) || e)},
-        };
+        return jsonError(500, String((e && e.message) || e));
     }
 };
 
