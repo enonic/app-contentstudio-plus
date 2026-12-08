@@ -1,5 +1,3 @@
-import {$isContentFilterOpen, setContentFilterOpen} from '@enonic/lib-contentstudio/v6/features/search/model/contentFilter.store';
-import {ContextToggle} from '@enonic/lib-contentstudio/v6/widgets/browse-toolbar/ContextToggle';
 import {Button, Toggle, Toolbar, Tooltip} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {Search, ZoomIn} from 'lucide-react';
@@ -12,13 +10,15 @@ import {
     executeArchiveAction,
     type ArchiveAction,
 } from './v6/features/store/archive-actions';
+import {$isFilterOpen, setFilterOpen} from './v6/features/store/archive-layout';
 import {$isArchiveSearchActive} from './v6/features/store/archive-search';
+import {ArchiveContextToggle} from './v6/features/views/browse/layout/ArchiveContextToggle';
 
 const ARCHIVE_BROWSE_TOOLBAR_NAME = 'ArchiveBrowseToolbar';
 
 const ArchiveSearchToggle = (): ReactElement => {
     const toggleRef = useRef<HTMLButtonElement>(null);
-    const isFilterOpen = useStore($isContentFilterOpen);
+    const isFilterOpen = useStore($isFilterOpen);
     const isFilterDirty = useStore($isArchiveSearchActive);
     const wasFilterOpen = useRef(isFilterOpen);
     const showLabel = useI18n('tooltip.filterPanel.show');
@@ -45,7 +45,7 @@ const ArchiveSearchToggle = (): ReactElement => {
                     aria-label={label}
                     startIcon={isFilterDirty ? ZoomIn : Search}
                     pressed={isFilterOpen}
-                    onPressedChange={() => setContentFilterOpen(!isFilterOpen)}
+                    onPressedChange={() => setFilterOpen(!isFilterOpen)}
                 />
             </Toolbar.Item>
         </Tooltip>
@@ -83,7 +83,7 @@ export const ArchiveBrowseToolbar = (): ReactElement => {
                     </div>
                 </div>
                 <div className="flex-1" />
-                <ContextToggle className="shrink-0 size-7.5 sm:size-9" />
+                <ArchiveContextToggle className="shrink-0 size-7.5 sm:size-9" />
             </Toolbar.Container>
         </Toolbar>
     );

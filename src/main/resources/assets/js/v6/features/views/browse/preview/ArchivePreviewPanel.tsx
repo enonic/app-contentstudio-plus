@@ -1,10 +1,10 @@
-import {$contextPanelMode} from '@enonic/lib-contentstudio/v6/shared/app-state/browsePanels.store';
 import {cn} from '@enonic/ui';
 import {readResolvedTheme, subscribeResolvedTheme} from '@enonic/ui-utils';
 import {useStore} from '@nanostores/preact';
 import {LoaderCircle} from 'lucide-react';
 import {type ReactElement, useCallback, useEffect, useRef} from 'react';
 import {useI18n} from '../../../../../shared/i18n';
+import {$contextPanelMode} from '../../../store/archive-layout';
 import {$isPreviewLoading, $previewContent, $previewView, loadPreviewModes, markPreviewLoaded} from '../../../store/archive-preview';
 import {ArchivePreviewMessage} from './ArchivePreviewMessage';
 import {ArchivePreviewToolbar} from './ArchivePreviewToolbar';
