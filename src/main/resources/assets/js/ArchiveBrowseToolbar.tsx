@@ -3,7 +3,6 @@ import {useStore} from '@nanostores/preact';
 import {Search, ZoomIn} from 'lucide-react';
 import {type ReactElement, useEffect, useRef} from 'react';
 import {useI18n} from './shared/i18n';
-import {LegacyElement} from './shared/LegacyElement';
 import {
     $archiveActionsEnabled,
     ARCHIVE_ACTIONS,
@@ -90,9 +89,3 @@ export const ArchiveBrowseToolbar = (): ReactElement => {
 };
 
 ArchiveBrowseToolbar.displayName = ARCHIVE_BROWSE_TOOLBAR_NAME;
-
-export class ArchiveBrowseToolbarElement extends LegacyElement<typeof ArchiveBrowseToolbar> {
-    constructor() {
-        super({}, ArchiveBrowseToolbar);
-    }
-}

@@ -7,7 +7,7 @@ const BaseBrowsePanel = require('../../page_objects/base.browse.panel');
 const ArchiveContextWindowPanel = require('../browsepanel/detailspanel/archive.context.window.panel');
 
 const XPATH = {
-    container: "//div[contains(@id,'ArchiveBrowsePanel')]",
+    container: "//div[@data-component='ArchiveBrowse']",
     toolbar: "//div[@aria-label='Archive toolbar']",
     archiveTreeListDiv: "//div[@data-component='ArchiveTreeList']",
     clearSelectionCheckbox: `//label[child::input[contains(@aria-label,'Clear selection')]]`,

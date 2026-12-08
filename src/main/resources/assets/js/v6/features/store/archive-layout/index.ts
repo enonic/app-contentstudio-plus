@@ -1,6 +1,7 @@
 export {
     $contextPanelMode,
     $floatingContextWidth,
+    $isArchiveVisible,
     $isContextLayoutMeasured,
     $isContextOpen,
     $isFilterOpen,

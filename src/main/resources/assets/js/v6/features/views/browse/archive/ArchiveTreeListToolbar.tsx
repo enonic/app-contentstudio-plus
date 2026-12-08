@@ -1,4 +1,3 @@
-import {LegacyElement} from '../../../../../shared/LegacyElement';
 import {useI18n} from '../../../../../shared/i18n';
 import {Checkbox, type CheckboxChecked, IconButton} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
@@ -14,17 +13,13 @@ import {
     setActive,
 } from '../../../store/archive-selection';
 
-type ArchiveTreeListToolbarProps = {
-    enabled?: boolean;
-};
-
 const handleReload = (): void => {
     clearSelection();
     setActive(null);
     void loadArchiveItems();
 };
 
-const ArchiveTreeListToolbar = ({enabled = true}: ArchiveTreeListToolbarProps): ReactElement => {
+export const ArchiveTreeListToolbar = (): ReactElement => {
     const isAllSelected = useStore($isAllSelected);
     const totalSelected = useStore($selectionCount);
     const isNoneSelected = useStore($isNoneSelected);
@@ -55,7 +50,6 @@ const ArchiveTreeListToolbar = ({enabled = true}: ArchiveTreeListToolbarProps): 
                     label={selectAllLabel}
                     defaultChecked={false}
                     checked={checkedStatus}
-                    disabled={!enabled}
                     onCheckedChange={handleCheckedChange}
                 />
             </div>
@@ -63,7 +57,6 @@ const ArchiveTreeListToolbar = ({enabled = true}: ArchiveTreeListToolbarProps): 
             <IconButton
                 icon={RefreshCcw}
                 aria-label={refreshLabel}
-                disabled={!enabled}
                 onClick={handleReload}
                 className="max-sm:size-7.5"
             />
@@ -72,17 +65,3 @@ const ArchiveTreeListToolbar = ({enabled = true}: ArchiveTreeListToolbarProps): 
 };
 
 ArchiveTreeListToolbar.displayName = 'ArchiveTreeListToolbar';
-
-export class ArchiveTreeListToolbarElement extends LegacyElement<typeof ArchiveTreeListToolbar, ArchiveTreeListToolbarProps> {
-    constructor(props?: ArchiveTreeListToolbarProps) {
-        super(props ?? {}, ArchiveTreeListToolbar);
-    }
-
-    disable(): void {
-        this.props.setKey('enabled', false);
-    }
-
-    enable(): void {
-        this.props.setKey('enabled', true);
-    }
-}

@@ -1,10 +1,8 @@
-import {type Element} from '@enonic/lib-admin-ui/dom/Element';
-import {cn} from '@enonic/ui';
+import {cn, IdProvider} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
-import {useCallback, useEffect, useRef, type ReactElement} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement} from 'react';
+import {createPortal} from 'react-dom';
 import type {Layout} from 'react-resizable-panels';
-import {LegacyElement} from '../../../../../shared/LegacyElement';
-import {LegacyElementHost} from '../../../shared/ui/LegacyElementHost';
 import {SplitView} from '../../../shared/ui/split-view';
 import {
     $contextPanelMode,
@@ -14,6 +12,10 @@ import {
     setContextLayoutMetrics,
 } from '../../../store/archive-layout';
 import {ArchiveContextPanel} from '../../context/ArchiveContextPanel';
+import {ArchiveTreeList} from '../archive/ArchiveTreeList';
+import {ArchiveTreeListToolbar} from '../archive/ArchiveTreeListToolbar';
+import {ArchiveFilterPanel} from '../filter/ArchiveFilterPanel';
+import {ArchivePreviewPanel} from '../preview/ArchivePreviewPanel';
 import {FloatingContextPanel} from './FloatingContextPanel';
 import {GRID_PANEL_ID, resolveArchivePanelLayout} from './resolveArchivePanelLayout';
 
@@ -36,22 +38,43 @@ const getPanelIds = (withFilter: boolean, withContext: boolean): string[] => {
     return withContext ? PANEL_IDS_WITH_CONTEXT : PANEL_IDS;
 };
 
-export type ArchiveBrowseLayoutProps = {
-    // Owned by ArchiveBrowsePanel; the layout only places them.
-    gridPanel: Element;
-    previewPanel: Element;
-    filterPanel: Element;
+const STORAGE_ID = 'archive-layout';
+
+// The filter is rendered once into its own node, and the slot only places that node,
+// so the filter keeps its state while the panel is closed or changes its place.
+const FilterSlot = ({node}: {node: HTMLElement}): ReactElement => {
+    const slotRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const slot = slotRef.current;
+        if (slot == null) return undefined;
+
+        slot.appendChild(node);
+
+        return () => {
+            if (node.parentNode === slot) {
+                node.remove();
+            }
+        };
+    }, [node]);
+
+    return <div ref={slotRef} className="size-full" />;
 };
 
-const STORAGE_ID = 'archive-layout';
+FilterSlot.displayName = 'ArchiveBrowseLayout.FilterSlot';
 const ARCHIVE_BROWSE_LAYOUT_NAME = 'ArchiveBrowseLayout';
 
-export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: ArchiveBrowseLayoutProps): ReactElement => {
+export const ArchiveBrowseLayout = (): ReactElement => {
     const isContextOpen = useStore($isContextOpen);
     const mode = useStore($contextPanelMode);
     const isFilterOpen = useStore($isFilterOpen);
 
     const rootRef = useRef<HTMLDivElement>(null);
+    const filterNode = useMemo(() => {
+        const node = document.createElement('div');
+        node.className = 'contents';
+        return node;
+    }, []);
     const totalWidthRef = useRef(0);
 
     const publishMetrics = useCallback(() => {
@@ -99,7 +122,7 @@ export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: Arch
 
     const panelIds = getPanelIds(showFilterSplitPanel, showDockedContext);
 
-    // top-15 clears the 60px legacy toolbar.
+    // top-15 clears the 60px toolbar.
     return (
         <div
             ref={rootRef}
@@ -121,7 +144,7 @@ export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: Arch
                             minSize={FILTER_DEFAULT_WIDTH}
                             groupResizeBehavior="preserve-pixel-size"
                         >
-                            <LegacyElementHost element={filterPanel} className="size-full bg-surface-neutral" />
+                            <FilterSlot node={filterNode} />
                         </SplitView.Panel>
                         <SplitView.Handle id="filter-handle" variant="thin" />
                     </>
@@ -131,10 +154,17 @@ export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: Arch
                     defaultSize={GRID_DEFAULT_SIZE}
                     minSize={isMobile ? undefined : PANEL_MIN_WIDTH}
                 >
-                    <LegacyElementHost element={gridPanel} className="size-full" />
+                    <div className="flex size-full flex-col overflow-hidden">
+                        <IdProvider prefix="ArchiveTreeListToolbar">
+                            <ArchiveTreeListToolbar />
+                        </IdProvider>
+                        <IdProvider prefix="ArchiveTreeList">
+                            <ArchiveTreeList />
+                        </IdProvider>
+                    </div>
                 </SplitView.Panel>
                 {!isMobile && <SplitView.Handle id="grid-preview-handle" variant="thin" />}
-                {/* ! The preview stays mounted through mode changes: re-parenting would
+                {/* ! The preview stays mounted through mode changes: a remount would
                     reload its iframe. On mobile it is collapsed, not unmounted. */}
                 <SplitView.Panel
                     id="preview"
@@ -142,7 +172,9 @@ export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: Arch
                     collapsible={isMobile}
                     collapsed={isMobile}
                 >
-                    <LegacyElementHost element={previewPanel} className="size-full" />
+                    <IdProvider prefix="ArchivePreviewPanel">
+                        <ArchivePreviewPanel />
+                    </IdProvider>
                 </SplitView.Panel>
                 {showDockedContext && (
                     <>
@@ -170,17 +202,17 @@ export const ArchiveBrowseLayout = ({gridPanel, previewPanel, filterPanel}: Arch
             )}
             {showMobileFilter && (
                 <div data-component="ArchiveBrowseLayout.MobileFilter" className="absolute inset-0 bg-surface-neutral">
-                    <LegacyElementHost element={filterPanel} className="size-full" />
+                    <FilterSlot node={filterNode} />
                 </div>
+            )}
+            {createPortal(
+                <IdProvider prefix="ArchiveFilterPanel">
+                    <ArchiveFilterPanel />
+                </IdProvider>,
+                filterNode,
             )}
         </div>
     );
 };
 
 ArchiveBrowseLayout.displayName = ARCHIVE_BROWSE_LAYOUT_NAME;
-
-export class ArchiveBrowseLayoutElement extends LegacyElement<typeof ArchiveBrowseLayout, ArchiveBrowseLayoutProps> {
-    constructor(props: ArchiveBrowseLayoutProps) {
-        super(props, ArchiveBrowseLayout);
-    }
-}

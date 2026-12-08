@@ -3,7 +3,6 @@ import {useStore} from '@nanostores/preact';
 import {type ReactElement, useEffect, useMemo, useRef} from 'react';
 import {$config} from '../../../../../shared/config';
 import {i18n, useI18n} from '../../../../../shared/i18n';
-import {LegacyElement} from '../../../../../shared/LegacyElement';
 import type {ArchiveAggregation, ArchiveBucket} from '../../../api/archive-search';
 import {$isFilterOpen, setFilterOpen} from '../../../store/archive-layout';
 import {
@@ -148,9 +147,3 @@ export const ArchiveFilterPanel = (): ReactElement => {
 };
 
 ArchiveFilterPanel.displayName = ARCHIVE_FILTER_PANEL_NAME;
-
-export class ArchiveFilterPanelElement extends LegacyElement<typeof ArchiveFilterPanel> {
-    constructor() {
-        super({}, ArchiveFilterPanel);
-    }
-}
