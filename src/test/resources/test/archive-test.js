@@ -160,6 +160,12 @@ assert.mock('/lib/xp/portal', {
     }
 });
 
+assert.mock('/lib/xp/project', {
+    list: function () {
+        return [{id: 'myproject', displayName: 'My Project'}];
+    }
+});
+
 assert.mock('/lib/xp/task', {
     get: function (taskId) {
         if (taskId === 'task-1') {
@@ -399,6 +405,13 @@ exports.testListRejectsInvalidParams = function () {
     assert.assertEquals(400, get({}).status);
     assert.assertEquals(400, get({project: 'My Project'}).status);
     assert.assertEquals(400, get({project: 'myproject', parentId: 'a b'}).status);
+    assert.assertEquals(0, contexts.length);
+};
+
+exports.testProjectIsAvailableWhenTheUserCanListIt = function () {
+    assert.assertEquals(true, get({project: 'myproject', available: ''}).body.available);
+    assert.assertEquals(false, get({project: 'other', available: ''}).body.available);
+    assert.assertEquals(400, get({project: 'My Project', available: ''}).status);
     assert.assertEquals(0, contexts.length);
 };
 

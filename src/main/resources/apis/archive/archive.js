@@ -3,6 +3,7 @@ const attachmentsLib = require('/lib/archive/attachments');
 const contentsLib = require('/lib/archive/contents');
 const iconsLib = require('/lib/archive/icons');
 const principalsLib = require('/lib/archive/principals');
+const projectsLib = require('/lib/archive/projects');
 const searchLib = require('/lib/archive/search');
 const tasksLib = require('/lib/archive/tasks');
 const variantsLib = require('/lib/archive/variants');
@@ -34,6 +35,10 @@ exports.get = (req) => {
 
     if (!isProject(params.project)) {
         return badRequest();
+    }
+
+    if (params.available !== undefined) {
+        return ok({available: projectsLib.isAvailable(params.project)});
     }
 
     if (params.icon !== undefined) {
