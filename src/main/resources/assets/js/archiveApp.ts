@@ -1,14 +1,10 @@
 import {Body} from '@enonic/lib-admin-ui/dom/Body';
 import {Element} from '@enonic/lib-admin-ui/dom/Element';
-import {Project} from '@enonic/lib-contentstudio/app/settings/data/project/Project';
-import {setActiveProject as setStudioActiveProject} from '@enonic/lib-contentstudio/v6/entities/project/activeProject.store';
-import {setPhrases as setStudioPhrases} from '@enonic/lib-contentstudio/v6/shared/i18n';
-import {setActiveProjectResolver} from '@enonic/lib-contentstudio/v6/shared/lib/url/cms';
 import {mountNotifications} from './extension/mountNotifications';
 import {initConfig} from './shared/config';
 import {initLegacyConfig} from './shared/config/legacy';
 import {setPhrases} from './shared/i18n';
-import {getActiveProjectName, setActiveProject} from './shared/project';
+import {setActiveProject} from './shared/project';
 import {followStudioProject} from './shared/project/studioProject';
 import {getModuleScript, getRequiredAttribute} from './util/ModuleScriptHelper';
 
@@ -36,15 +32,12 @@ void (() => {
     const {phrases} = initConfig(configScriptId);
     setPhrases(phrases);
     initLegacyConfig(configScriptId);
-    setStudioPhrases(phrases);
     mountNotifications();
-    setActiveProjectResolver(() => getActiveProjectName() || undefined);
 
     let isInjected = false;
 
     body.whenRendered(() => {
         followStudioProject((projectName) => {
-            setStudioActiveProject(Project.create().setName(projectName).setDisplayName(projectName).build());
             setActiveProject(projectName);
 
             if (!isInjected) {

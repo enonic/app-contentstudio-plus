@@ -57,6 +57,13 @@ exports.get = (req) => {
         return isValid ? versionsLib.serveVersions(params.project, params.versions, params.archived === 'true') : badRequest();
     }
 
+    if (params.versionHistory !== undefined) {
+        const cursor = params.cursor;
+        const isValid = isContentId(params.versionHistory) && (cursor === undefined || versionsLib.isCursor(cursor));
+        const isArchived = params.archived === 'true';
+        return isValid ? versionsLib.serveVersionHistory(params.project, params.versionHistory, isArchived, cursor) : badRequest();
+    }
+
     if (params.version !== undefined) {
         const isValid = isContentId(params.version) && isContentId(params.contentId);
         return isValid ? versionsLib.serveVersion(params.project, params.contentId, params.version) : badRequest();

@@ -1,8 +1,12 @@
 const contentLib = require('/lib/xp/content');
 const common = require('/lib/archive/common');
+const principalsLib = require('/lib/archive/principals');
 
 const PUBLISH_OPERATION = 'content.publish';
+const MASTER = 'master';
 const ALL = -1;
+const HISTORY_PAGE_SIZE = 10;
+const CURSOR = /^[\w+/=-]{1,1024}$/;
 
 const findAllVersions = (contentId) => (contentLib.getVersions({key: contentId, count: ALL}) || {}).hits || [];
 
@@ -46,8 +50,73 @@ const serveVersions = (project, contentId, isArchived) => {
     return common.ok({path: content._path, contentVersions});
 };
 
+const versionExists = (contentId, versionId) => {
+    try {
+        return !!contentLib.get({key: contentId, versionId});
+    } catch (e) {
+        return false;
+    }
+};
+
+// A publish can name an editorial version that was removed later.
+const findEditorial = (contentId, action, pageVersionIds) => {
+    const editorial = action.editorial;
+    const isKnown = !!editorial && (pageVersionIds.indexOf(editorial) >= 0 || versionExists(contentId, editorial));
+
+    return isKnown ? editorial : null;
+};
+
+const toHistoryVersion = (contentId, version, pageVersionIds) => ({
+    id: version.versionId,
+    timestamp: version.timestamp,
+    comment: version.comment,
+    publishInfo: findPublishInfo(contentId, version),
+    actions: (version.actions || []).map((action) => ({
+        operation: action.operation,
+        fields: action.fields || [],
+        origin: action.origin,
+        editorial: findEditorial(contentId, action, pageVersionIds),
+        user: action.user,
+        userDisplayName: principalsLib.getPrincipalName(action.user) || '',
+        opTime: action.opTime,
+    })),
+});
+
+const findOnlineVersionId = (contentId) => {
+    const activeVersions = contentLib.getActiveVersions({key: contentId, branches: [MASTER]}) || {};
+
+    return activeVersions[MASTER] ? activeVersions[MASTER].versionId : null;
+};
+
+const isCursor = (value) => typeof value === 'string' && CURSOR.test(value);
+
+const serveVersionHistory = (project, contentId, isArchived, cursor) => {
+    const run = isArchived ? common.runInArchive : common.runInProject;
+
+    if (!run(project, () => contentLib.get({key: contentId}))) {
+        return common.notFound();
+    }
+
+    return common.ok(
+        common.runInProject(project, () => {
+            const page = contentLib.getVersions({key: contentId, count: HISTORY_PAGE_SIZE, cursor}) || {};
+            const versions = page.hits || [];
+            const pageVersionIds = versions.map((version) => version.versionId);
+
+            return {
+                contentVersions: versions.map((version) => toHistoryVersion(contentId, version, pageVersionIds)),
+                cursor: page.cursor,
+                // The online version is needed once, with the first page.
+                onlineVersionId: cursor ? null : findOnlineVersionId(contentId),
+            };
+        })
+    );
+};
+
 const serveVersion = (project, contentId, versionId) =>
     common.ok(common.runInProject(project, () => contentLib.get({key: contentId, versionId})));
 
+exports.isCursor = isCursor;
 exports.serveVersions = serveVersions;
+exports.serveVersionHistory = serveVersionHistory;
 exports.serveVersion = serveVersion;
