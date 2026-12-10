@@ -27,8 +27,6 @@ export type ArchivedContent = {
     firstPublished?: Date;
     /** Where the item lived before it was archived; empty when the server does not know. */
     originalPath: string;
-    /** The summary as the server sent it, for the panels that still build Content Studio's own model. */
-    source: ArchivedContentJson;
 };
 
 export type ArchivedPage = {
@@ -83,7 +81,6 @@ export const toArchivedContent = (json: ArchivedContentJson): ArchivedContent =>
     archivedTime: toDate(json.archivedTime),
     firstPublished: toDate(json.publish?.first),
     originalPath: toOriginalPath(json),
-    source: json,
 });
 
 const isDescendantOf = (path: string, ancestor: string): boolean => path.startsWith(`${ancestor}/`);
