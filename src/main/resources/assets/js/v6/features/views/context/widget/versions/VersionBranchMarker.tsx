@@ -1,7 +1,7 @@
 import {Tooltip} from '@enonic/ui';
 import {type ReactElement, useRef} from 'react';
 import {useRowFocus} from './hooks/useRowFocus';
-import type {VersionBranch} from './labels';
+import type {VersionBranch} from '../../../../shared/content/versionLabels';
 
 const VERSION_BRANCH_MARKER_NAME = 'VersionBranchMarker';
 

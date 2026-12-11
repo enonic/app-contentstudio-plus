@@ -1,12 +1,12 @@
-import {i18n} from '../../../../../../shared/i18n';
-import type {ContentVersion} from '../../../../shared/content/contentVersion';
+import {i18n} from '../../../../shared/i18n';
+import type {ContentVersion} from './contentVersion';
 import {
     getVersionConfig,
     getVersionPublishStatus,
     resolveVersionOperationType,
     VersionOperationType,
     VersionPublishStatus,
-} from '../../../../store/versions';
+} from '../../store/versions';
 
 export type VersionBranch = 'draft' | 'master';
 

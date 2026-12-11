@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {fetchVersionContent, type VersionContent} from '../../../../../api/publish-report';
+import {fetchVersionContent, type VersionContent} from '../../../api/publish-report';
 
 type VersionContents = {
     older: VersionContent | null;

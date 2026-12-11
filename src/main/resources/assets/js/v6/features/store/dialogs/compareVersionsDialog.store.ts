@@ -1,5 +1,5 @@
 import {map} from 'nanostores';
-import type {ContentVersion} from '../../../../../shared/content/contentVersion';
+import type {ContentVersion} from '../../shared/content/contentVersion';
 
 type CompareVersionsDialogState = {
     open: boolean;

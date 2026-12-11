@@ -76,7 +76,6 @@ const toHistoryVersion = (contentId, version, pageVersionIds) => ({
         fields: action.fields || [],
         origin: action.origin,
         editorial: findEditorial(contentId, action, pageVersionIds),
-        user: action.user,
         userDisplayName: principalsLib.getPrincipalName(action.user) || '',
         opTime: action.opTime,
     })),
@@ -90,6 +89,18 @@ const findOnlineVersionId = (contentId) => {
 
 const isCursor = (value) => typeof value === 'string' && CURSOR.test(value);
 
+// A cursor can have the right characters and still not be one that XP made.
+const findHistoryPage = (contentId, cursor) => {
+    try {
+        return contentLib.getVersions({key: contentId, count: HISTORY_PAGE_SIZE, cursor}) || {};
+    } catch (e) {
+        if (cursor) {
+            return null;
+        }
+        throw e;
+    }
+};
+
 const serveVersionHistory = (project, contentId, isArchived, cursor) => {
     const run = isArchived ? common.runInArchive : common.runInProject;
 
@@ -97,20 +108,25 @@ const serveVersionHistory = (project, contentId, isArchived, cursor) => {
         return common.notFound();
     }
 
-    return common.ok(
-        common.runInProject(project, () => {
-            const page = contentLib.getVersions({key: contentId, count: HISTORY_PAGE_SIZE, cursor}) || {};
-            const versions = page.hits || [];
-            const pageVersionIds = versions.map((version) => version.versionId);
+    const history = common.runInProject(project, () => {
+        const page = findHistoryPage(contentId, cursor);
 
-            return {
-                contentVersions: versions.map((version) => toHistoryVersion(contentId, version, pageVersionIds)),
-                cursor: page.cursor,
-                // The online version is needed once, with the first page.
-                onlineVersionId: cursor ? null : findOnlineVersionId(contentId),
-            };
-        })
-    );
+        if (!page) {
+            return null;
+        }
+
+        const versions = page.hits || [];
+        const pageVersionIds = versions.map((version) => version.versionId);
+
+        return {
+            contentVersions: versions.map((version) => toHistoryVersion(contentId, version, pageVersionIds)),
+            cursor: page.cursor,
+            // The online version is needed once, with the first page.
+            onlineVersionId: cursor ? null : findOnlineVersionId(contentId),
+        };
+    });
+
+    return history ? common.ok(history) : common.badRequest();
 };
 
 const serveVersion = (project, contentId, versionId) => {

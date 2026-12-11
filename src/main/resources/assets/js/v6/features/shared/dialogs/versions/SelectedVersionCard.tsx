@@ -1,9 +1,9 @@
 import type {ReactElement} from 'react';
-import type {ContentVersion} from '../../../../../shared/content/contentVersion';
-import {formatTime} from '../../../../../shared/lib/formatDateTime';
-import {getVersionOperationTime} from '../../../../../store/versions';
-import {getModifierLabel, getOperationLabel} from '../labels';
-import {VersionItemPublishStatus} from '../VersionItemPublishStatus';
+import type {ContentVersion} from '../../content/contentVersion';
+import {formatTime} from '../../lib/formatDateTime';
+import {getVersionOperationTime} from '../../../store/versions';
+import {getModifierLabel, getOperationLabel} from '../../content/versionLabels';
+import {VersionItemPublishStatus} from '../../content/VersionItemPublishStatus';
 
 type SelectedVersionCardProps = {
     label: string;

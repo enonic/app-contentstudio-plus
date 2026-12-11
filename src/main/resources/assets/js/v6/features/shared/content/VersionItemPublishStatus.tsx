@@ -1,10 +1,10 @@
-import {useI18n} from '../../../../../../shared/i18n';
+import {useI18n} from '../../../../shared/i18n';
 import {cn} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {Cloud} from 'lucide-react';
 import {type ReactElement, useMemo} from 'react';
-import type {ContentVersion} from '../../../../shared/content/contentVersion';
-import {$publishBadgeByVersionId, VersionPublishStatus} from '../../../../store/versions';
+import type {ContentVersion} from './contentVersion';
+import {$publishBadgeByVersionId, VersionPublishStatus} from '../../store/versions';
 
 type VersionItemPublishStatusProps = {
     version: ContentVersion;

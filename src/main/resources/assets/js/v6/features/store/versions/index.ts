@@ -1,5 +1,4 @@
 export {
-    ContentOperation,
     getVersionOperationTime,
     isVersionComparable,
     resolveVersionOperationType,
@@ -13,8 +12,6 @@ export {
     VersionPublishStatus,
 } from './versionPublishState';
 export {
-    $activeVersionId,
-    $allVersionsLoaded,
     $comparableVersionsCount,
     $selectedVersions,
     $versions,

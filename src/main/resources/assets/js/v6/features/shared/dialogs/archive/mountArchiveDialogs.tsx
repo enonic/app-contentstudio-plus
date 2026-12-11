@@ -1,5 +1,5 @@
 import {renderRoot} from '../../../../../shared/renderRoot';
-import {CompareVersionsDialog} from '../../../views/context/widget/versions/compare/CompareVersionsDialog';
+import {CompareVersionsDialog} from '../versions/CompareVersionsDialog';
 import {ArchiveDeleteDialog} from './ArchiveDeleteDialog';
 import {ArchiveRestoreDialog} from './ArchiveRestoreDialog';
 

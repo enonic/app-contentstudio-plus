@@ -45,8 +45,6 @@ export const $contentCreatedTime = atom<Date | undefined>(undefined);
 // * Derived stores
 //
 
-export const $activeVersionId = computed($versions, (versions) => versions[0]?.id);
-
 /**
  * Versions plus a synthetic CREATE placeholder appended when all versions are
  * loaded and the oldest known version is not itself a CREATE/IMPORT/SYNC event.
@@ -100,10 +98,6 @@ export const $comparableVersionsCount = computed($versionsByDate, (versionsByDat
 
 export const setVersions = (versions: ContentVersion[]): void => {
     $versions.set(versions);
-};
-
-export const clearVersions = (): void => {
-    $versions.set([]);
 };
 
 export const appendVersions = (versions: ContentVersion[]): void => {

@@ -4,15 +4,13 @@ import {Button, Listbox} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {type ReactElement, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {ArchivedContent} from '../../../../shared/content/archivedContent';
+import {useInfiniteScroll} from '../../../../shared/lib/hooks/useInfiniteScroll';
 import {$selectedVersions, $versions, $versionsByDate, setSelectedVersions} from '../../../../store/versions';
-import {useInfiniteScroll} from './hooks/useInfiniteScroll';
 import {useVersionsData} from './hooks/useVersionsData';
 import {useVersionsKeyboard} from './hooks/useVersionsKeyboard';
 import {VersionSelectionToolbar} from './VersionSelectionToolbar';
 import {VersionsListContent} from './VersionsListContent';
 import {VersionsShowAllActivitiesSection} from './VersionsShowAllActivitiesSection';
-
-const LOAD_MORE_ROOT_MARGIN = '200px';
 
 const COMPONENT_NAME = 'VersionsList';
 
@@ -59,8 +57,6 @@ export const VersionsList = ({content}: VersionsListProps): ReactElement => {
         hasMore,
         isLoading,
         onLoadMore: loadMore,
-        rootMargin: LOAD_MORE_ROOT_MARGIN,
-        threshold: 0,
     });
 
     useEffect(() => {

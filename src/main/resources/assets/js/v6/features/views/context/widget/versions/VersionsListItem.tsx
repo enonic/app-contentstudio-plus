@@ -13,9 +13,9 @@ import {
     toggleVersionSelection,
     VersionPublishStatus,
 } from '../../../../store/versions';
-import {getOperationLabel, getVersionBranch} from './labels';
+import {getOperationLabel, getVersionBranch} from '../../../../shared/content/versionLabels';
 import {VersionBranchMarker} from './VersionBranchMarker';
-import {VersionItemPublishStatus} from './VersionItemPublishStatus';
+import {VersionItemPublishStatus} from '../../../../shared/content/VersionItemPublishStatus';
 
 const COMPONENT_NAME = 'VersionsListItem';
 

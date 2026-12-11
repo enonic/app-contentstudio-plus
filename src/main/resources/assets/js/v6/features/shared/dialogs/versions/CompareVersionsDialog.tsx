@@ -1,13 +1,13 @@
-import {useI18n} from '../../../../../../../shared/i18n';
-import {errorMessage} from '../../../../../../../shared/notifications';
+import {useI18n} from '../../../../../shared/i18n';
+import {errorMessage} from '../../../../../shared/notifications';
 import {Checkbox, cn, Dialog} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {showUnchanged} from 'jsondiffpatch/formatters/html';
 import {type ReactElement, useEffect, useId, useMemo, useRef} from 'react';
-import type {ContentVersion} from '../../../../../shared/content/contentVersion';
-import {getVersionOperationTime} from '../../../../../store/versions';
+import type {ContentVersion} from '../../content/contentVersion';
+import {getVersionOperationTime} from '../../../store/versions';
 import {buildDiffHtml} from './buildDiffHtml';
-import {$compareVersionsDialog, closeCompareVersionsDialog, setCompareVersionsShowAll} from './compareVersions.store';
+import {$compareVersionsDialog, closeCompareVersionsDialog, setCompareVersionsShowAll} from '../../../store/dialogs/compareVersionsDialog.store';
 import {SelectedVersionCard} from './SelectedVersionCard';
 import {useVersionContents} from './useVersionContents';
 

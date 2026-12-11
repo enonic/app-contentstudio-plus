@@ -100,6 +100,9 @@ assert.mock('/lib/xp/content', {
             };
         }
         if (params.key === 'history') {
+            if (params.cursor === 'YWJj') {
+                throw new Error('Failed to decode cursor');
+            }
             return {
                 cursor: params.cursor ? undefined : 'bmV4dC9wYWdlKz0=',
                 hits: [
@@ -750,7 +753,6 @@ exports.testVersionHistoryPageIsReadWithActionDetails = function () {
                     operation: 'content.publish',
                     fields: [],
                     editorial: 'v2',
-                    user: 'user:system:known',
                     userDisplayName: 'Known User',
                     opTime: '2026-01-03T10:00:01Z'
                 },
@@ -758,7 +760,6 @@ exports.testVersionHistoryPageIsReadWithActionDetails = function () {
                     operation: 'content.publish',
                     fields: [],
                     editorial: 'older',
-                    user: 'user:system:known',
                     userDisplayName: 'Known User',
                     opTime: '2026-01-03T10:00:02Z'
                 },
@@ -766,7 +767,6 @@ exports.testVersionHistoryPageIsReadWithActionDetails = function () {
                     operation: 'content.publish',
                     fields: [],
                     editorial: null,
-                    user: 'user:system:known',
                     userDisplayName: 'Known User',
                     opTime: '2026-01-03T10:00:03Z'
                 }
@@ -782,7 +782,6 @@ exports.testVersionHistoryPageIsReadWithActionDetails = function () {
                     fields: ['name'],
                     origin: 'draft',
                     editorial: null,
-                    user: 'user:system:gone',
                     userDisplayName: '',
                     opTime: '2026-01-02T10:00:01Z'
                 }
@@ -814,6 +813,7 @@ exports.testVersionHistoryRejectsInvalidParams = function () {
     assert.assertEquals(400, get({project: 'myproject', versionHistory: 'a b'}).status);
     assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: 'a b'}).status);
     assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: ''}).status);
+    assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: 'YWJj'}).status);
     assert.assertEquals(404, get({project: 'myproject', versionHistory: 'missing'}).status);
 };
 

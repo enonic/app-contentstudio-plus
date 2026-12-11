@@ -1,6 +1,6 @@
 import {format} from 'jsondiffpatch/formatters/html';
 import {create as createDiffPatcher} from 'jsondiffpatch/with-text-diffs';
-import type {VersionContent} from '../../../../../api/publish-report';
+import type {VersionContent} from '../../../api/publish-report';
 
 export type DiffHtmlResult = {
     diffHtml: string;

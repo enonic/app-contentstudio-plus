@@ -80,7 +80,6 @@ export const isSyntheticVersion = (version: ContentVersion): boolean => version.
 export type VersionOperationConfig = {
     standardMode: boolean;
     fullMode: boolean;
-    restorable: boolean;
     comparable: boolean;
     labelKey: string;
 };
@@ -89,140 +88,120 @@ const VERSION_OPERATION_MATRIX: Record<VersionOperationType, VersionOperationCon
     [VersionOperationType.CREATE]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.create',
     },
     [VersionOperationType.DUPLICATE]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.duplicate',
     },
     [VersionOperationType.UPDATE]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.update',
     },
     [VersionOperationType.PUBLISH]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.publish',
     },
     [VersionOperationType.UNPUBLISH]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.unpublish',
     },
     [VersionOperationType.PERMISSIONS]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.permissions',
     },
     [VersionOperationType.MOVE]: {
         standardMode: true,
         fullMode: true,
-        restorable: false,
         comparable: true,
         labelKey: 'operation.content.move',
     },
     [VersionOperationType.RENAME]: {
         standardMode: true,
         fullMode: true,
-        restorable: false,
         comparable: true,
         labelKey: 'operation.content.name',
     },
     [VersionOperationType.SORT]: {
         standardMode: true,
         fullMode: true,
-        restorable: false,
         comparable: true,
         labelKey: 'operation.content.sort',
     },
     [VersionOperationType.PATCH]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.patch',
     },
     [VersionOperationType.EDITORIAL_PATCH]: {
         standardMode: true,
         fullMode: true,
-        restorable: false,
         comparable: true,
         labelKey: 'operation.content.patch',
     },
     [VersionOperationType.ARCHIVE]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.archive',
     },
     [VersionOperationType.RESTORE]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.restore',
     },
     [VersionOperationType.METADATA]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.updateMetadata',
     },
     [VersionOperationType.WORKFLOW]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.updateWorkflow',
     },
     [VersionOperationType.SYNC]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.sync',
     },
     [VersionOperationType.IMPORT]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.import',
     },
     [VersionOperationType.LOCALIZE]: {
         standardMode: true,
         fullMode: true,
-        restorable: true,
         comparable: true,
         labelKey: 'operation.content.localize',
     },
     [VersionOperationType.SYNTHETIC_CREATE]: {
         standardMode: true,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.create',
     },
     [VersionOperationType.UNKNOWN]: {
         standardMode: false,
         fullMode: true,
-        restorable: false,
         comparable: false,
         labelKey: 'operation.content.unknown',
     },
@@ -283,9 +262,6 @@ const isStandalonePublishBadgeTarget = (version: ContentVersion): boolean => {
     const publishAction = version.actions.find((a) => a.operation === ContentOperation.PUBLISH);
     return publishAction != null && publishAction.editorial == null;
 };
-
-export const isVersionRevertable = (version: ContentVersion): boolean =>
-    (getVersionConfig(version)?.restorable ?? false) || isStandalonePublishBadgeTarget(version);
 
 export const isVersionComparable = (version: ContentVersion): boolean =>
     (getVersionConfig(version)?.comparable ?? false) || isStandalonePublishBadgeTarget(version);

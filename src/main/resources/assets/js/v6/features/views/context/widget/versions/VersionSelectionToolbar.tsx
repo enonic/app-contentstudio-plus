@@ -3,7 +3,7 @@ import {Button} from '@enonic/ui';
 import {type MouseEvent, type ReactElement, useCallback} from 'react';
 import type {ContentVersion} from '../../../../shared/content/contentVersion';
 import {resetVersionsSelection} from '../../../../store/versions';
-import {openCompareVersionsDialog} from './compare/compareVersions.store';
+import {openCompareVersionsDialog} from '../../../../store/dialogs/compareVersionsDialog.store';
 
 const COMPONENT_NAME = 'VersionSelectionToolbar';
 
