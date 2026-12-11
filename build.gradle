@@ -7,8 +7,6 @@ plugins {
 }
 
 apply from: "$rootDir/gradle/env.gradle"
-apply from: "$rootDir/gradle/lib-admin.gradle"
-apply from: "$rootDir/gradle/lib-contentstudio.gradle"
 apply from: "$rootDir/gradle/node.gradle"
 
 subprojects {
@@ -17,7 +15,6 @@ subprojects {
     apply plugin: 'com.enonic.xp.base'
     apply from: "$rootDir/gradle/env.gradle"
     apply from: "$rootDir/gradle/node.gradle"
-    apply from: "$rootDir/gradle/lib-admin.gradle"
 
     java {
         toolchain {
@@ -32,14 +29,6 @@ subprojects {
         mavenLocal()
         mavenCentral()
         xp.enonicRepo( 'dev' )
-    }
-}
-
-configurations {
-    devResources {
-        attributes {
-            attribute( LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named( LibraryElements, 'dev-resources' ) )
-        }
     }
 }
 
@@ -62,9 +51,6 @@ dependencies {
     include "com.enonic.xp:lib-task:${xpVersion}"
     include libs.lib.mustache
     include libs.lib.license
-
-    devResources "com.enonic.lib:lib-admin-ui:${libAdminUiVersion}"
-    devResources "com.enonic.lib:lib-contentstudio:${libContentStudioVersion}"
 
     testImplementation libs.junit.jupiter
     testImplementation libs.mockito.core
@@ -124,7 +110,6 @@ tasks.register( 'pnpmBuild', PnpmTask ) {
     dependsOn tasks.named( 'javadoc' )
     description = 'Build UI resources (ts, css, etc) with Vite.'
     args = ['run', "build:${environmentShort()}"]
-    inputs.dir '.xp/dev'
     inputs.dir 'src/main'
     inputs.file 'vite.config.ts'
     inputs.file 'tsconfig.json'
@@ -143,10 +128,6 @@ tasks.named( 'processResources' ).configure {
     // Don't need source files
     exclude 'assets/js/**'
     exclude 'assets/styles/**'
-
-    // Inlined by the Vite into CSS
-    exclude 'assets/fonts/**'
-    exclude 'assets/img/**'
 
     includeEmptyDirs = false
 }
