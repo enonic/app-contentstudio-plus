@@ -62,6 +62,7 @@ export default [
     {
         ignores: [
             "vite.config.ts",
+            "vitest.config.ts",
             "eslint.config.ts",
             "build/**/*",
             "dist/**/*",

@@ -1,6 +1,5 @@
-import {CompareVersionsDialog}
-    from '@enonic/lib-contentstudio/v6/widgets/context-panel/widget/versions/compare/CompareVersionsDialog';
 import {renderRoot} from '../../../../../shared/renderRoot';
+import {CompareVersionsDialog} from '../versions/CompareVersionsDialog';
 import {ArchiveDeleteDialog} from './ArchiveDeleteDialog';
 import {ArchiveRestoreDialog} from './ArchiveRestoreDialog';
 

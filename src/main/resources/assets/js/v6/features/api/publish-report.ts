@@ -70,5 +70,6 @@ export function fetchVersionContent(contentId: string, versionId: string): Promi
     });
     const promise = requestJson<VersionContent>(url).match(stripMetadata, rethrow);
     versionContentCache.set(versionId, promise);
+    promise.catch(() => versionContentCache.delete(versionId));
     return promise;
 }

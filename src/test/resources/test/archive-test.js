@@ -99,6 +99,39 @@ assert.mock('/lib/xp/content', {
                 ]
             };
         }
+        if (params.key === 'history') {
+            if (params.cursor === 'YWJj') {
+                throw new Error('Failed to decode cursor');
+            }
+            return {
+                cursor: params.cursor ? undefined : 'bmV4dC9wYWdlKz0=',
+                hits: [
+                    {
+                        versionId: 'v3',
+                        timestamp: '2026-01-03T10:00:00Z',
+                        comment: 'Ready',
+                        actions: [
+                            {operation: 'content.publish', editorial: 'v2', user: 'user:system:known', opTime: '2026-01-03T10:00:01Z'},
+                            {operation: 'content.publish', editorial: 'older', user: 'user:system:known', opTime: '2026-01-03T10:00:02Z'},
+                            {operation: 'content.publish', editorial: 'missing', user: 'user:system:known', opTime: '2026-01-03T10:00:03Z'}
+                        ]
+                    },
+                    {
+                        versionId: 'v2',
+                        timestamp: '2026-01-02T10:00:00Z',
+                        actions: [
+                            {
+                                operation: 'content.move',
+                                fields: ['name'],
+                                origin: 'draft',
+                                user: 'user:system:gone',
+                                opTime: '2026-01-02T10:00:01Z'
+                            }
+                        ]
+                    }
+                ]
+            };
+        }
         return {
             hits: [
                 {
@@ -109,6 +142,9 @@ assert.mock('/lib/xp/content', {
                 {versionId: 'v1', timestamp: '2026-01-01T10:00:00Z'}
             ]
         };
+    },
+    getActiveVersions: function (params) {
+        return params.key === 'history' && params.branches[0] === 'master' ? {master: {versionId: 'v3'}} : {};
     },
     exists: function (params) {
         existsRequests.push(params);
@@ -698,10 +734,87 @@ exports.testVersionContentIsReadInProject = function () {
     assert.assertEquals(400, get({project: 'myproject', version: 'v2'}).status);
     assert.assertEquals(400, get({project: 'myproject', contentId: 'abc', version: 'v 2'}).status);
 
-    var missing = get({project: 'myproject', contentId: 'abc', version: 'missing'});
+    assert.assertEquals(404, get({project: 'myproject', contentId: 'abc', version: 'missing'}).status);
+};
 
-    assert.assertEquals(200, missing.status);
-    assert.assertTrue(missing.body === null);
+exports.testVersionHistoryPageIsReadWithActionDetails = function () {
+    var result = get({project: 'myproject', versionHistory: 'history', archived: 'true'});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals('no-store', result.headers['Cache-Control']);
+    assert.assertJsonEquals([
+        {
+            id: 'v3',
+            timestamp: '2026-01-03T10:00:00Z',
+            comment: 'Ready',
+            publishInfo: {from: '2026-01-02T10:00:00Z', first: '2026-01-01T10:00:00Z'},
+            actions: [
+                {
+                    operation: 'content.publish',
+                    fields: [],
+                    editorial: 'v2',
+                    userDisplayName: 'Known User',
+                    opTime: '2026-01-03T10:00:01Z'
+                },
+                {
+                    operation: 'content.publish',
+                    fields: [],
+                    editorial: 'older',
+                    userDisplayName: 'Known User',
+                    opTime: '2026-01-03T10:00:02Z'
+                },
+                {
+                    operation: 'content.publish',
+                    fields: [],
+                    editorial: null,
+                    userDisplayName: 'Known User',
+                    opTime: '2026-01-03T10:00:03Z'
+                }
+            ]
+        },
+        {
+            id: 'v2',
+            timestamp: '2026-01-02T10:00:00Z',
+            publishInfo: null,
+            actions: [
+                {
+                    operation: 'content.move',
+                    fields: ['name'],
+                    origin: 'draft',
+                    editorial: null,
+                    userDisplayName: '',
+                    opTime: '2026-01-02T10:00:01Z'
+                }
+            ]
+        }
+    ], result.body.contentVersions);
+    assert.assertEquals('bmV4dC9wYWdlKz0=', result.body.cursor);
+    assert.assertEquals('v3', result.body.onlineVersionId);
+
+    assert.assertEquals(1, versionRequests.length);
+    assert.assertEquals(10, versionRequests[0].count);
+    assert.assertTrue(versionRequests[0].cursor === undefined);
+
+    assert.assertEquals(ARCHIVE_ROOT_PATH, contexts[0].attributes.contentRootPath);
+    assert.assertTrue(contexts[1].attributes === undefined);
+};
+
+exports.testNextVersionHistoryPageHasNoOnlineVersion = function () {
+    var result = get({project: 'myproject', versionHistory: 'history', archived: 'true', cursor: 'bmV4dC9wYWdlKz0='});
+
+    assert.assertEquals(200, result.status);
+    assert.assertEquals('bmV4dC9wYWdlKz0=', versionRequests[0].cursor);
+    assert.assertTrue(result.body.cursor === undefined);
+    assert.assertTrue(result.body.onlineVersionId === null);
+};
+
+exports.testVersionHistoryRejectsInvalidParams = function () {
+    assert.assertEquals(400, get({versionHistory: 'history'}).status);
+    assert.assertEquals(400, get({project: 'myproject', versionHistory: 'a b'}).status);
+    assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: 'a b'}).status);
+    assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: ''}).status);
+    assert.assertEquals(400, get({project: 'myproject', versionHistory: 'history', cursor: 'YWJj'}).status);
+    assert.assertEquals(404, get({project: 'myproject', versionHistory: 'missing'}).status);
 };
 
 exports.testLiveContentIsReadInProject = function () {

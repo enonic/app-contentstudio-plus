@@ -10,6 +10,7 @@ After making changes, run `pnpm check` to verify nothing is broken. Run `pnpm fi
 |--------|---------|
 | Verify (types + lint) | `pnpm check` |
 | Lint-fix | `pnpm fix` |
+| Client unit tests | `pnpm test:run` |
 | Build + deploy | `./gradlew deploy` |
 | Fast iteration (skip install/lint/tests) | `./gradlew yolo` |
 | Build against sibling `../lib-admin-ui` and `../app-contentstudio` | `./gradlew build -Penv` |
