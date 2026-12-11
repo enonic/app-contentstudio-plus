@@ -19,6 +19,8 @@ const INITIAL_COLLAPSE_THRESHOLD = 1920;
 
 const $contextLayoutMetrics = map<ContextLayoutMetrics>({totalWidth: 0, contextWidth: 0, windowWidth: 0});
 
+// The host hides an inactive archive from outside.
+export const $isArchiveVisible = atom<boolean>(false);
 export const $isContextOpen = atom<boolean>(false);
 export const $isFilterOpen = atom<boolean>(false);
 // Session-only; 0 means "not resized yet".
@@ -56,6 +58,10 @@ function reconcileMobilePanels(): void {
 export function setContextLayoutMetrics(metrics: ContextLayoutMetrics): void {
     $contextLayoutMetrics.set(metrics);
     reconcileMobilePanels();
+}
+
+export function setArchiveVisible(visible: boolean): void {
+    $isArchiveVisible.set(visible);
 }
 
 export function setContextOpen(open: boolean): void {

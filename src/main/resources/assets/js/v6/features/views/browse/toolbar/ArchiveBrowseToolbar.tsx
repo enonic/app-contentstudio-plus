@@ -2,17 +2,16 @@ import {Button, Toggle, Toolbar, Tooltip} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
 import {Search, ZoomIn} from 'lucide-react';
 import {type ReactElement, useEffect, useRef} from 'react';
-import {useI18n} from './shared/i18n';
-import {LegacyElement} from './shared/LegacyElement';
+import {useI18n} from '../../../../../shared/i18n';
 import {
     $archiveActionsEnabled,
     ARCHIVE_ACTIONS,
     executeArchiveAction,
     type ArchiveAction,
-} from './v6/features/store/archive-actions';
-import {$isFilterOpen, setFilterOpen} from './v6/features/store/archive-layout';
-import {$isArchiveSearchActive} from './v6/features/store/archive-search';
-import {ArchiveContextToggle} from './v6/features/views/browse/layout/ArchiveContextToggle';
+} from '../../../store/archive-actions';
+import {$isFilterOpen, setFilterOpen} from '../../../store/archive-layout';
+import {$isArchiveSearchActive} from '../../../store/archive-search';
+import {ArchiveContextToggle} from './ArchiveContextToggle';
 
 const ARCHIVE_BROWSE_TOOLBAR_NAME = 'ArchiveBrowseToolbar';
 
@@ -90,9 +89,3 @@ export const ArchiveBrowseToolbar = (): ReactElement => {
 };
 
 ArchiveBrowseToolbar.displayName = ARCHIVE_BROWSE_TOOLBAR_NAME;
-
-export class ArchiveBrowseToolbarElement extends LegacyElement<typeof ArchiveBrowseToolbar> {
-    constructor() {
-        super({}, ArchiveBrowseToolbar);
-    }
-}

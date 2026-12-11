@@ -5,7 +5,7 @@ const BaseDetailsPanel = require('../details_panel/base.context.window.panel');
 const appConst = require('../../libs/app_const');
 
 const xpath = {
-    container: `//div[contains(@id,'ArchiveBrowsePanel')]//div[@data-component='ArchiveContextPanel']`,
+    container: `//div[@data-component='ArchiveBrowse']//div[@data-component='ArchiveContextPanel']`,
     widgetSelector: "//div[@data-component='ArchiveContextWidgetSelector']",
 };
 

@@ -57,18 +57,32 @@ export const NoLicenseDialog = ({
 
 NoLicenseDialog.displayName = NO_LICENSE_DIALOG_NAME;
 
-export function openNoLicenseDialog(): void {
+/** Opens the dialog in its own root on `body`. Returns a function that closes it; closing twice is safe. */
+export function openNoLicenseDialog(): () => void {
     const host = document.createElement('div');
     document.body.appendChild(host);
+
+    let isClosed = false;
+
+    const close = (): void => {
+        if (isClosed) {
+            return;
+        }
+
+        isClosed = true;
+        root.unmount();
+        host.remove();
+    };
 
     const root = renderRoot(host, 'no-license-dialog', (
         <NoLicenseDialog
             onOpenChange={(next) => {
                 if (!next) {
-                    root.unmount();
-                    host.remove();
+                    close();
                 }
             }}
         />
     ));
+
+    return close;
 }
