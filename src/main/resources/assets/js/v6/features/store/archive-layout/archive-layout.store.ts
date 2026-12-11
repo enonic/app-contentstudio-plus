@@ -60,6 +60,10 @@ export function setContextLayoutMetrics(metrics: ContextLayoutMetrics): void {
     reconcileMobilePanels();
 }
 
+export function setArchiveVisible(visible: boolean): void {
+    $isArchiveVisible.set(visible);
+}
+
 export function setContextOpen(open: boolean): void {
     if (open) {
         lastOpenedPanel = 'context';

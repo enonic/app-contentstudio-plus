@@ -1,6 +1,6 @@
 import {notifyError} from '../../../../shared/notifications';
 import {i18n} from '../../../../shared/i18n';
-import {fireValidLicenseLoaded} from '../../../../event/validLicenseLoaded';
+import {fireValidLicenseLoaded} from './validLicenseLoaded';
 import {postLicense} from '../../api/license';
 
 export async function uploadLicense(file: File): Promise<boolean> {

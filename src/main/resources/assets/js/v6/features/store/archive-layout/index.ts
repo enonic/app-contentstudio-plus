@@ -9,6 +9,7 @@ export {
     type ContextPanelMode,
     setContextLayoutMetrics,
     setContextOpen,
+    setArchiveVisible,
     setFilterOpen,
     setFloatingContextWidth,
     shouldCollapseContextInitially,

@@ -40,9 +40,14 @@ const getPanelIds = (withFilter: boolean, withContext: boolean): string[] => {
 
 const STORAGE_ID = 'archive-layout';
 
+type FilterSlotProps = {
+    node: HTMLElement;
+    onPlaced: () => void;
+};
+
 // The filter is rendered once into its own node, and the slot only places that node,
 // so the filter keeps its state while the panel is closed or changes its place.
-const FilterSlot = ({node}: {node: HTMLElement}): ReactElement => {
+const FilterSlot = ({node, onPlaced}: FilterSlotProps): ReactElement => {
     const slotRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
@@ -50,13 +55,14 @@ const FilterSlot = ({node}: {node: HTMLElement}): ReactElement => {
         if (slot == null) return undefined;
 
         slot.appendChild(node);
+        onPlaced();
 
         return () => {
             if (node.parentNode === slot) {
                 node.remove();
             }
         };
-    }, [node]);
+    }, [node, onPlaced]);
 
     return <div ref={slotRef} className="size-full" />;
 };
@@ -75,7 +81,11 @@ export const ArchiveBrowseLayout = (): ReactElement => {
         node.className = 'contents';
         return node;
     }, []);
+    const filterInputRef = useRef<HTMLInputElement>(null);
     const totalWidthRef = useRef(0);
+
+    // ! The search input takes focus only after its node is in the document; a detached input ignores focus().
+    const handleFilterPlaced = useCallback(() => filterInputRef.current?.focus(), []);
 
     const publishMetrics = useCallback(() => {
         const totalWidth = totalWidthRef.current;
@@ -144,7 +154,7 @@ export const ArchiveBrowseLayout = (): ReactElement => {
                             minSize={FILTER_DEFAULT_WIDTH}
                             groupResizeBehavior="preserve-pixel-size"
                         >
-                            <FilterSlot node={filterNode} />
+                            <FilterSlot node={filterNode} onPlaced={handleFilterPlaced} />
                         </SplitView.Panel>
                         <SplitView.Handle id="filter-handle" variant="thin" />
                     </>
@@ -202,12 +212,12 @@ export const ArchiveBrowseLayout = (): ReactElement => {
             )}
             {showMobileFilter && (
                 <div data-component="ArchiveBrowseLayout.MobileFilter" className="absolute inset-0 bg-surface-neutral">
-                    <FilterSlot node={filterNode} />
+                    <FilterSlot node={filterNode} onPlaced={handleFilterPlaced} />
                 </div>
             )}
             {createPortal(
                 <IdProvider prefix="ArchiveFilterPanel">
-                    <ArchiveFilterPanel />
+                    <ArchiveFilterPanel inputRef={filterInputRef} />
                 </IdProvider>,
                 filterNode,
             )}

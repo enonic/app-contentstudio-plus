@@ -1,9 +1,9 @@
 import {IdProvider} from '@enonic/ui';
 import {type ReactElement, useEffect} from 'react';
-import {ArchiveBrowseToolbar} from '../../../../ArchiveBrowseToolbar';
 import {loadArchiveItems} from '../../store/archive-list';
 import {startArchiveBrowseListeners} from './archiveBrowseListeners';
 import {ArchiveBrowseLayout} from './layout/ArchiveBrowseLayout';
+import {ArchiveBrowseToolbar} from './toolbar/ArchiveBrowseToolbar';
 
 const ARCHIVE_BROWSE_NAME = 'ArchiveBrowse';
 

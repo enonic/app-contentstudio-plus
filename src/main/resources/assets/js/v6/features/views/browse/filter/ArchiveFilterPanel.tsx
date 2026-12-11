@@ -1,6 +1,6 @@
 import {Button, SearchField} from '@enonic/ui';
 import {useStore} from '@nanostores/preact';
-import {type ReactElement, useEffect, useMemo, useRef} from 'react';
+import {type ReactElement, type Ref, useEffect, useMemo} from 'react';
 import {$config} from '../../../../../shared/config';
 import {i18n, useI18n} from '../../../../../shared/i18n';
 import type {ArchiveAggregation, ArchiveBucket} from '../../../api/archive-search';
@@ -57,14 +57,16 @@ function toSection({name, buckets}: ArchiveAggregation, selection: string[], use
     return {name, buckets: all};
 }
 
-export const ArchiveFilterPanel = (): ReactElement => {
+export type ArchiveFilterPanelProps = {
+    inputRef?: Ref<HTMLInputElement>;
+};
+
+export const ArchiveFilterPanel = ({inputRef}: ArchiveFilterPanelProps): ReactElement => {
     const {text, selection} = useStore($archiveSearch);
     const {total, aggregations} = useStore($archiveSearchFacets);
     const isActive = useStore($isArchiveSearchActive);
     const isOpen = useStore($isFilterOpen);
     const userKey = useStore($config).user.key;
-
-    const inputRef = useRef<HTMLInputElement>(null);
 
     const searchLabel = useI18n('panel.filter.search');
     const clearLabel = useI18n('panel.filter.clear');
@@ -83,7 +85,6 @@ export const ArchiveFilterPanel = (): ReactElement => {
     useEffect(() => {
         if (isOpen) {
             void refreshArchiveSearchFacets();
-            inputRef.current?.focus();
         }
     }, [isOpen]);
 

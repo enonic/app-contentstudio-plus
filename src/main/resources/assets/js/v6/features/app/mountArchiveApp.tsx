@@ -3,6 +3,12 @@ import {registerArchiveContextWidgets} from '../views/context/archiveContextWidg
 import {ArchiveApp} from './ArchiveApp';
 
 export function mountArchiveApp(host: HTMLElement): void {
+    // ! Content Studio can remove the widget element while the app is still being imported.
+    const parent = host.parentNode;
+    if (parent == null || !host.isConnected) {
+        return;
+    }
+
     registerArchiveContextWidgets();
 
     const container = document.createElement('div');
@@ -17,14 +23,12 @@ export function mountArchiveApp(host: HTMLElement): void {
         }
     });
 
-    const root = renderRoot(container, 'archive', <ArchiveApp onDetached={unmount} />);
+    const root = renderRoot(container, 'archive', <ArchiveApp />);
 
     function unmount(): void {
         removalObserver.disconnect();
         root.unmount();
     }
 
-    if (host.parentNode != null) {
-        removalObserver.observe(host.parentNode, {childList: true});
-    }
+    removalObserver.observe(parent, {childList: true});
 }

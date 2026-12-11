@@ -1,26 +1,20 @@
-import {useStore} from '@nanostores/preact';
 import {type ReactElement, useEffect, useRef, useState} from 'react';
-import {onValidLicenseLoaded} from '../../../event/validLicenseLoaded';
 import {handleError} from '../../../shared/errors';
 import {fetchHasValidLicense} from '../api/license';
 import {mountArchiveDialogs} from '../shared/dialogs/archive/mountArchiveDialogs';
 import {NoLicenseBanner} from '../shared/license/NoLicenseBanner';
 import {openNoLicenseDialog} from '../shared/license/NoLicenseDialog';
-import {$isArchiveVisible} from '../store/archive-layout';
+import {onValidLicenseLoaded} from '../shared/license/validLicenseLoaded';
+import {setArchiveVisible} from '../store/archive-layout';
 import {ArchiveBrowse} from '../views/browse/ArchiveBrowse';
 
 const ARCHIVE_APP_NAME = 'ArchiveApp';
 
-export type ArchiveAppProps = {
-    // Content Studio removes the widget element without telling the widget.
-    onDetached: () => void;
-};
-
-export const ArchiveApp = ({onDetached}: ArchiveAppProps): ReactElement => {
+export const ArchiveApp = (): ReactElement => {
     const rootRef = useRef<HTMLDivElement>(null);
+    // Stays undefined until the license check answers.
     const [isLicensed, setIsLicensed] = useState<boolean>();
     const [wasVisible, setWasVisible] = useState(false);
-    const isVisible = useStore($isArchiveVisible);
 
     // ! The host hides an inactive archive from outside and sends no event, so visibility is observed.
     useEffect(() => {
@@ -30,18 +24,19 @@ export const ArchiveApp = ({onDetached}: ArchiveAppProps): ReactElement => {
         }
 
         const observer = new IntersectionObserver((entries) => {
-            $isArchiveVisible.set(entries[entries.length - 1].isIntersecting);
-            if (!root.isConnected) {
-                onDetached();
+            const isVisible = entries[entries.length - 1].isIntersecting;
+            setArchiveVisible(isVisible);
+            if (isVisible) {
+                setWasVisible(true);
             }
         });
         observer.observe(root);
 
         return () => {
             observer.disconnect();
-            $isArchiveVisible.set(false);
+            setArchiveVisible(false);
         };
-    }, [onDetached]);
+    }, []);
 
     useEffect(() => {
         fetchHasValidLicense().then(setIsLicensed).catch(handleError);
@@ -66,12 +61,6 @@ export const ArchiveApp = ({onDetached}: ArchiveAppProps): ReactElement => {
             mountArchiveDialogs();
         }
     }, [isLicensed]);
-
-    useEffect(() => {
-        if (isVisible) {
-            setWasVisible(true);
-        }
-    }, [isVisible]);
 
     return (
         <div ref={rootRef} data-component={ARCHIVE_APP_NAME} className="absolute inset-0">

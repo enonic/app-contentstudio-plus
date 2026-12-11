@@ -40,8 +40,6 @@ const virtuosoComponents = {
     )),
 };
 
-export type ArchiveTreeListProps = Record<string, never>;
-
 const ARCHIVE_TREE_LIST_NAME = 'ArchiveTreeList';
 
 export const ArchiveTreeList = (): ReactElement => {
