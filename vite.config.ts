@@ -1,4 +1,3 @@
-import inject from '@rollup/plugin-inject';
 import tailwindcss from '@tailwindcss/postcss';
 import autoprefixer from 'autoprefixer';
 import cssnano from 'cssnano';
@@ -61,12 +60,6 @@ export default defineConfig(({mode}) => {
             }
             warn(warning);
           },
-          plugins: [
-            inject({
-              $: 'jquery',
-              jQuery: 'jquery',
-            }),
-          ],
           input: {
             'js/archive': path.join(IN_PATH, 'js/archive.ts'),
             'js/extension/layers': path.join(IN_PATH, 'js/extension/layers/main.tsx'),
@@ -102,14 +95,11 @@ export default defineConfig(({mode}) => {
       },
       resolve: {
         alias: {
-          '@enonic/lib-admin-ui': path.join(__dirname, '.xp/dev/lib-admin-ui'),
-          '@enonic/lib-contentstudio': path.join(__dirname, '.xp/dev/lib-contentstudio'),
           react: 'preact/compat',
           'react-dom': 'preact/compat',
           'react/jsx-runtime': 'preact/jsx-runtime',
           'react/jsx-dev-runtime': 'preact/jsx-dev-runtime'
         },
-        dedupe: ['@enonic/ui', 'preact', 'preact/compat', '@radix-ui/react-slot', 'focus-trap-react', 'react-virtuoso', '@nanostores/preact', 'nanostores'],
         extensions: ['.tsx', '.ts', '.jsx', '.js']
       },
       ...(isDevelopment && {
@@ -138,7 +128,6 @@ export default defineConfig(({mode}) => {
             'styles/extension/layers': path.join(IN_PATH, 'styles/extension/layers/main.less'),
             'styles/extension/variants': path.join(IN_PATH, 'styles/extension/variants/main.less'),
             'styles/extension/publish-report': path.join(IN_PATH, 'styles/extension/publish-report/main.less'),
-            'styles/license': path.join(IN_PATH, 'styles/license.less'),
           },
           output: {
             assetFileNames: (assetInfo) => {
@@ -150,19 +139,12 @@ export default defineConfig(({mode}) => {
               if (/\.(svg|png|jpg|gif)$/.test(assetName)) {
                 return 'images/[name][extname]';
               }
-              if (/\.(woff|woff2|ttf|eot)$/.test(assetName)) {
-
-                return 'fonts/[name][extname]';
-              }
               return '[name][extname]';
             }
           }
         }
       },
       resolve: {
-        alias: {
-          '~enonic-admin-artifacts': 'enonic-admin-artifacts/index.less'
-        },
         extensions: ['.less', '.css']
       },
       css: {

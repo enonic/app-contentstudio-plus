@@ -13,7 +13,7 @@ After making changes, run `pnpm check` to verify nothing is broken. Run `pnpm fi
 | Client unit tests | `pnpm test:run` |
 | Build + deploy | `./gradlew deploy` |
 | Fast iteration (skip install/lint/tests) | `./gradlew yolo` |
-| Build against sibling `../lib-admin-ui` and `../app-contentstudio` | `./gradlew build -Penv` |
+| Development build (not minified, with source maps) | `./gradlew build -Penv=dev` |
 
 Only run Gradle when the task specifically requires it. For most changes, `pnpm check` is sufficient.
 
@@ -24,7 +24,6 @@ Only run Gradle when the task specifically requires it. For most changes, `pnpm 
 - **Client features** (Preact/TSX, Nanostores, Tailwind): `src/main/resources/assets/js/v6/`
 - **Styles**: `src/main/resources/assets/styles/` — LESS entries listed in `vite.config.ts`
 - **i18n**: `src/main/resources/i18n/phrases.properties`
-- **Sibling deps**: `lib-admin-ui` and `lib-contentstudio` resolve to `.xp/dev/` (unpacked from maven, or replaced via `-Penv` includedBuild)
 
 ## Git & GitHub
 
