@@ -161,6 +161,7 @@ export const ArchiveBrowseLayout = (): ReactElement => {
                 )}
                 <SplitView.Panel
                     id={GRID_PANEL_ID}
+                    data-primary-content-hidden={showMobileContext || showMobileFilter || undefined}
                     defaultSize={GRID_DEFAULT_SIZE}
                     minSize={isMobile ? undefined : PANEL_MIN_WIDTH}
                 >

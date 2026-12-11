@@ -171,6 +171,7 @@ export const ArchiveTreeList = (): ReactElement => {
                     <ArchiveTreeContextMenu>
                         <Virtuoso<ArchiveFlatNode>
                             ref={virtuosoRef}
+                            data-primary-content-focus
                             data={items as ArchiveFlatNode[]}
                             className={cn('h-full px-5 py-2.5 bg-surface-neutral', containerClassName)}
                             components={virtuosoComponents}
