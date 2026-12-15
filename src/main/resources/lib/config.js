@@ -25,16 +25,9 @@ const getConfig = (locales) => {
     const user = authLib.getUser();
 
     return {
-        adminUrl: admin.getHomeToolUrl(),
-        assetsUri: portal.assetUrl({
-            path: ''
-        }),
         branch: 'draft',
         appId: app.name,
         services: {
-            contentUrl: portal.apiUrl({
-                api: `${csAppName}:content`,
-            }),
             licenseUrl: portal.apiUrl({
                 api: `${app.name}:license`,
             }),
@@ -50,8 +43,7 @@ const getConfig = (locales) => {
         }),
         toolUri: csToolUri,
         phrasesAsJson: JSON.stringify(getPhrases(locales)),
-        user,
-        principals: authLib.getMemberships(user.key, true)
+        user
     };
 }
 

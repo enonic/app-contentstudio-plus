@@ -2,12 +2,10 @@ import type {Phrases} from '@enonic/ui-utils';
 
 export interface PlusConfig {
     appId: string;
-    adminUrl: string;
     toolUri: string;
     branch: string;
     extensionApiUrl: string;
     services: {
-        contentUrl: string;
         licenseUrl: string;
         layersUrl: string;
         archiveUrl: string;
@@ -21,7 +19,6 @@ export interface PlusConfig {
 export interface RawConfig {
     [key: string]: unknown;
     appId?: unknown;
-    adminUrl?: unknown;
     toolUri?: unknown;
     branch?: unknown;
     extensionApiUrl?: unknown;
@@ -45,12 +42,10 @@ export function parseConfig(raw: RawConfig): PlusConfig {
 
     return {
         appId: toString(raw.appId),
-        adminUrl: toString(raw.adminUrl),
         toolUri: toString(raw.toolUri),
         branch: toString(raw.branch),
         extensionApiUrl: toString(raw.extensionApiUrl),
         services: {
-            contentUrl: toString(raw.services?.contentUrl),
             licenseUrl: toString(raw.services?.licenseUrl),
             layersUrl: toString(raw.services?.layersUrl),
             archiveUrl: toString(raw.services?.archiveUrl),

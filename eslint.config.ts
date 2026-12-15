@@ -67,9 +67,7 @@ export default [
             "build/**/*",
             "dist/**/*",
             "node_modules/**/*",
-            "**/.xp/**/*",
             "**/*.js",
-            "**/*.mjs",
             "**/*.d.ts",
             "**/spec/**/*",
         ]
