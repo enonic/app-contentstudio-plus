@@ -5,7 +5,7 @@ xpApp = "4.2.0"
 nodeGradle = "7.1.0"
 
 # App
-libMustache = "3.0.0"
+libMustache = "3.1.0"
 libLicense = "4.0.1"
 
 # Test
