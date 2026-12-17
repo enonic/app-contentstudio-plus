@@ -5,7 +5,7 @@ const BaseDependenciesWidget = require('../../details_panel/base.dependencies.wi
 const appConst = require('../../../libs/app_const');
 
 const xpath = {
-    widget: "//div[contains(@id,'ContentBrowsePanel')]//div[@data-component='DependenciesWidget']",
+    widget: "//div[@data-component='ContentBrowseWidget']//div[@data-component='DependenciesWidget']",
     showAllOutgoingButton: "//button[contains(@aria-label,'Show all outgoing')]",
     showAllIncomingButton: "//button[contains(@aria-label,'Show all incoming')]",
 };

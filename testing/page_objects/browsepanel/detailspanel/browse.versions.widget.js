@@ -3,7 +3,7 @@
  */
 const BaseVersionsWidget = require('../../details_panel/base.versions.widget');
 const XPATH = {
-    widget: "//div[contains(@id,'ContentBrowsePanel')]//div[contains(@id,'VersionHistoryView')]",
+    widget: "//div[@data-component='ContentBrowseWidget']//div[contains(@id,'VersionHistoryView')]",
     versionsList: "//ul[contains(@id,'VersionHistoryList')]",
     versionsListItem: "//li[contains(@class,'version-list-item')]",
     editedListItem: "//li[contains(@class,'version-list-item') and child::div[not(contains(@class,'publish-action'))] and descendant::h6[contains(.,'Edited')]]",
@@ -21,7 +21,7 @@ class BrowseVersionsWidget extends BaseVersionsWidget {
 
     constructor() {
         super();
-        this._parentElement = "//div[contains(@id,'ContentBrowsePanel')]";
+        this._parentElement = "//div[@data-component='ContentBrowseWidget']";
     }
 
     get versionsWidget() {
