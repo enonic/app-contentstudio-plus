@@ -31,7 +31,7 @@
     "@nanostores/preact": "1.1.0",
     "@radix-ui/react-slot": "^1.5.3",
     "class-variance-authority": "^0.7.1",
-    "flag-icons": "^7.6.0",
+    "flag-icons": "^7.8.0",
     "lucide-react": "^1.91.0",
     "nanostores": "^1.5.5",
     "neverthrow": "^8.2.0",
