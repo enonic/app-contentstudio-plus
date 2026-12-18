@@ -6,7 +6,7 @@ nodeGradle = "7.1.0"
 
 # App
 libMustache = "3.1.0"
-libLicense = "4.0.1"
+libLicense = "4.1.0"
 
 # Test
 junit = "6.1.3"
