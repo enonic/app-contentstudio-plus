@@ -159,7 +159,7 @@ export default defineConfig(({mode}) => {
             postcssNormalize(),
             autoprefixer(),
             postcssSortMediaQueries({sort: 'desktop-first'}),
-            ...(isProduction ? [cssnano({preset: ['default', {normalizeUrl: false}]})] : [])
+            ...(isProduction ? [cssnano({disable: ['normalizeUrl']})] : [])
           ]
         }
       }
