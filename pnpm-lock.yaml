@@ -48,8 +48,8 @@ importers:
         specifier: 4.27.5
         version: 4.27.5(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       react-virtuoso:
-        specifier: ^4.18.26
-        version: 4.18.26(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+        specifier: ^4.18.27
+        version: 4.18.27(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
     devDependencies:
       '@enonic-types/lib-content':
         specifier: ^8
@@ -1548,8 +1548,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-virtuoso@4.18.26:
-    resolution: {integrity: sha512-7oklUR6gxyA7mFgmcJlct35meQvQ7oUsm7v2TSaYdpKeyV+zJ346Y0ERx8GD1Q3KVogqhByacQuaTtjjKRxfpw==}
+  react-virtuoso@4.18.27:
+    resolution: {integrity: sha512-nrl48wODTsZH3OE9YVbKlgm2wjOP/sMArWAuM0xCEu2vfmJyNfC4847TUityf6qWqk1UcGcfygF0lcSQ33CaPA==}
     peerDependencies:
       react: '>=16 || >=17 || >= 18 || >= 19'
       react-dom: '>=16 || >=17 || >= 18 || >=19'
@@ -2971,7 +2971,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.14
 
-  react-virtuoso@4.18.26(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
+  react-virtuoso@4.18.27(react-dom@19.2.5(react@19.2.5))(react@19.2.5):
     dependencies:
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
