@@ -18,8 +18,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0
       '@enonic/ui-utils':
-        specifier: ^0.7.0
-        version: 0.7.0(neverthrow@8.2.0)
+        specifier: ^0.8.0
+        version: 0.8.0(neverthrow@8.2.0)
       '@nanostores/preact':
         specifier: ^1.1.1
         version: 1.1.1(nanostores@1.5.5)(preact@10.29.8)
@@ -187,6 +187,15 @@ packages:
 
   '@enonic/ui-utils@0.7.0':
     resolution: {integrity: sha512-3ttir2+OrVASYFrwECgSVUXPXfzKMW/97VC3TyMHN3laebarvT5ELqTKR75zqlsLHQ8rwTCBr/3tKG/yvFRoWg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      neverthrow: ^8.2.0
+    peerDependenciesMeta:
+      neverthrow:
+        optional: true
+
+  '@enonic/ui-utils@0.8.0':
+    resolution: {integrity: sha512-mx3MbCJkVb6Kwh5yGNwVdRw4uU6gWec+A/OCeCUm4tc35SXFEmtzJIeN2Rcr02XWLYxInPo7m5w+Y2g85OrbmQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       neverthrow: ^8.2.0
@@ -1849,6 +1858,12 @@ snapshots:
   '@enonic/ui-utils@0.7.0(neverthrow@8.2.0)':
     dependencies:
       '@enonic/ui-types': 0.7.0
+    optionalDependencies:
+      neverthrow: 8.2.0
+
+  '@enonic/ui-utils@0.8.0(neverthrow@8.2.0)':
+    dependencies:
+      '@enonic/ui-types': 0.8.0
     optionalDependencies:
       neverthrow: 8.2.0
 
