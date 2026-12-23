@@ -76,8 +76,8 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
       cssnano:
-        specifier: ^10.1.1
-        version: 10.1.1(postcss@8.5.35)
+        specifier: ^10.2.0
+        version: 10.2.0(postcss@8.5.35)
       enonic-admin-artifacts:
         specifier: ^2.4.0
         version: 2.5.0
@@ -130,8 +130,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@colordx/core@7.5.0':
-    resolution: {integrity: sha512-RikRlLV2j5QR6Jj5NrJn/CxqZzuWgfya/OuDLng7ZG/ZYQ73drvDGjE0ad8oNk/02/E3W8kQv0hL5LjIK2H0/g==}
+  '@colordx/core@7.6.0':
+    resolution: {integrity: sha512-I0GzHX+4cH2kbCBk/qwbghnlKnmURE8X3TcSPPHpuwHnmIRQkusoll//W6gnXA19xcSe0uxxgm7t4MtU3KY71g==}
     engines: {node: '>=18'}
 
   '@csstools/css-tokenizer@4.0.3':
@@ -177,22 +177,9 @@ packages:
       react-dom:
         optional: true
 
-  '@enonic/ui-types@0.7.0':
-    resolution: {integrity: sha512-rwjR8jZSz9dXgiinCyyCE1GdPEnJTPBVBVnky0D7DBpKZbmdqRJyvNpLTeEYNCg0n4WwDNyc5G8lGS9vqdm/Zw==}
-    engines: {node: '>=22.12.0'}
-
   '@enonic/ui-types@0.8.0':
     resolution: {integrity: sha512-T0AdjP1uLfdBgxiVhEEpTz664ZZPA0eLvjAYV8NYPDhSYDyq3wMyIkoRRY/7mXJDEDprw18LPJLlWDcrgBDa4w==}
     engines: {node: '>=22.12.0'}
-
-  '@enonic/ui-utils@0.7.0':
-    resolution: {integrity: sha512-3ttir2+OrVASYFrwECgSVUXPXfzKMW/97VC3TyMHN3laebarvT5ELqTKR75zqlsLHQ8rwTCBr/3tKG/yvFRoWg==}
-    engines: {node: '>=22.12.0'}
-    peerDependencies:
-      neverthrow: ^8.2.0
-    peerDependenciesMeta:
-      neverthrow:
-        optional: true
 
   '@enonic/ui-utils@0.8.0':
     resolution: {integrity: sha512-mx3MbCJkVb6Kwh5yGNwVdRw4uU6gWec+A/OCeCUm4tc35SXFEmtzJIeN2Rcr02XWLYxInPo7m5w+Y2g85OrbmQ==}
@@ -1007,8 +994,8 @@ packages:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
 
-  baseline-browser-mapping@2.11.44:
-    resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
+  baseline-browser-mapping@2.11.45:
+    resolution: {integrity: sha512-jGxu1T0sEMbUclTZUWjvzFS07g157xXDJsNtift5Tj/j1anqGYRDV9YriaNBWImKyzOMvKS4VLP7azfl4D4gWQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -1038,8 +1025,8 @@ packages:
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
 
-  caniuse-lite@1.0.30001833:
-    resolution: {integrity: sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==}
+  caniuse-lite@1.0.30001835:
+    resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -1072,11 +1059,11 @@ packages:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
-  cssnano@10.1.1:
-    resolution: {integrity: sha512-zYenkTu+/EP6oYn48ysClhPMxBRBTgyUqUS7kVLdnFVFDNDJAg7FyYKoRfdqobK+j0TVe19juq61CgtUfO2uXw==}
+  cssnano@10.2.0:
+    resolution: {integrity: sha512-iQ8qnfSw30+Yc1hVCgLHw90YFozZD9AQ4DsoIBhcPP94senvwNeBaBv2XcXytnlymE3h3ndUDP+jSI5r1VSVTw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
     peerDependencies:
-      postcss: ^8.5.34
+      postcss: ^8.5.35
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -1097,8 +1084,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  electron-to-chromium@1.5.506:
-    resolution: {integrity: sha512-JhFskueBono6E/zOUXtRaCigBZ/jMcHXk5xhm3yIoQxTTSjmtff89uj8JbI7xUxRYuTJ5FhArUlfqF1MkD+wjw==}
+  electron-to-chromium@1.5.513:
+    resolution: {integrity: sha512-JVZ/CPo464h3W7kSoNzxEa4ddkBcHN+7g7Fb0TggXL/pWBDrAVqs01AH3eYrvUIsRxARl05Y2C42QYVVqFgYvA==}
 
   enhanced-resolve@5.27.0:
     resolution: {integrity: sha512-Do6BB2xzlcc/odFg+XEYyneAx4T/WfywO71yw9ePS2tVfRsf7JVR4mUeELadIeHzixkzbG5DpluiEFPi2WGfYQ==}
@@ -1454,8 +1441,8 @@ packages:
     resolution: {integrity: sha512-kOCT/1MCPAxY5iUV3wytNFUMUolzuwd/VF/1KCx7kf6CutrOsTie+84zTGTpgQycjvfLdBBdvBvFLqFD2c0wkQ==}
     engines: {node: '>=18'}
 
-  node-releases@2.0.69:
-    resolution: {integrity: sha512-d5F42lBs2joQkGNrIMVwWvM9wfSqvU/a3Lg+1GJMbNhflgOE6riYjwjkfCyNzNpvblWPeLIUn5Z78Rx6mAGXBg==}
+  node-releases@2.0.70:
+    resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
 
   obug@3.0.0:
@@ -1503,11 +1490,11 @@ packages:
       browserslist: ^4.23.1
       postcss: ^8.4
 
-  postcss-calc@11.3.0:
-    resolution: {integrity: sha512-DjOpy9au57PK8MXPrjDbGIVjO6VN4CGy4ADzPGi1vEJ0XOpJ/MxoCB5FRgQ3Hnv58oobpBZtERS/qwQVT3WPWQ==}
+  postcss-calc@11.3.1:
+    resolution: {integrity: sha512-BxhFQ0tf9LaUBoVmRRAR1UIthn8FNyd6FO3Sw474Cx2oae/3iAZdBYdIWkFiRv0jIqkx5UCDPoHTfJHuAs/yxw==}
     engines: {node: ^22.22.3 || ^24.15 || >=26.0}
     peerDependencies:
-      postcss: ^8.5.30
+      postcss: ^8.5.35
 
   postcss-normalize@13.0.1:
     resolution: {integrity: sha512-oGfXG7IQ44FUIMFco2N2Uz71UotM+tZ9trEmT1bHIUR5gAplyG3RnHqpMDEcCx1r+1bwBJTrI5uhiQr4YOpqhQ==}
@@ -1824,7 +1811,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@colordx/core@7.5.0': {}
+  '@colordx/core@7.6.0': {}
 
   '@csstools/css-tokenizer@4.0.3': {}
 
@@ -1865,15 +1852,7 @@ snapshots:
       - '@types/react'
       - neverthrow
 
-  '@enonic/ui-types@0.7.0': {}
-
   '@enonic/ui-types@0.8.0': {}
-
-  '@enonic/ui-utils@0.7.0(neverthrow@8.2.0)':
-    dependencies:
-      '@enonic/ui-types': 0.7.0
-    optionalDependencies:
-      neverthrow: 8.2.0
 
   '@enonic/ui-utils@0.8.0(neverthrow@8.2.0)':
     dependencies:
@@ -2461,7 +2440,7 @@ snapshots:
 
   balanced-match@4.0.4: {}
 
-  baseline-browser-mapping@2.11.44: {}
+  baseline-browser-mapping@2.11.45: {}
 
   brace-expansion@5.1.4:
     dependencies:
@@ -2475,10 +2454,10 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.44
-      caniuse-lite: 1.0.30001833
-      electron-to-chromium: 1.5.506
-      node-releases: 2.0.69
+      baseline-browser-mapping: 2.11.45
+      caniuse-lite: 1.0.30001835
+      electron-to-chromium: 1.5.513
+      node-releases: 2.0.70
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
   buffer-from@1.1.2:
@@ -2494,7 +2473,7 @@ snapshots:
 
   caniuse-lite@1.0.30001829: {}
 
-  caniuse-lite@1.0.30001833: {}
+  caniuse-lite@1.0.30001835: {}
 
   chai@6.3.0: {}
 
@@ -2529,14 +2508,14 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  cssnano@10.1.1(postcss@8.5.35):
+  cssnano@10.2.0(postcss@8.5.35):
     dependencies:
-      '@colordx/core': 7.5.0
+      '@colordx/core': 7.6.0
       '@csstools/css-tokenizer': 4.0.3
       browserslist: 4.29.6
-      caniuse-lite: 1.0.30001833
+      caniuse-lite: 1.0.30001835
       postcss: 8.5.35
-      postcss-calc: 11.3.0(postcss@8.5.35)
+      postcss-calc: 11.3.1(postcss@8.5.35)
 
   csstype@3.2.4: {}
 
@@ -2548,7 +2527,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  electron-to-chromium@1.5.506: {}
+  electron-to-chromium@1.5.513: {}
 
   enhanced-resolve@5.27.0:
     dependencies:
@@ -2920,7 +2899,7 @@ snapshots:
     optionalDependencies:
       '@rollup/rollup-linux-x64-gnu': 4.46.2
 
-  node-releases@2.0.69: {}
+  node-releases@2.0.70: {}
 
   obug@3.0.0: {}
 
@@ -2959,7 +2938,7 @@ snapshots:
       browserslist: 4.29.6
       postcss: 8.5.35
 
-  postcss-calc@11.3.0(postcss@8.5.35):
+  postcss-calc@11.3.1(postcss@8.5.35):
     dependencies:
       '@csstools/css-tokenizer': 4.0.3
       postcss: 8.5.35
