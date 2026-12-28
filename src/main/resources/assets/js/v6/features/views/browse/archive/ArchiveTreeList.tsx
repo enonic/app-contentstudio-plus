@@ -254,7 +254,7 @@ export const ArchiveTreeList = (): ReactElement => {
                                             />
                                         </VirtualizedTreeList.RowLeft>
                                         <VirtualizedTreeList.RowContent>
-                                            <ListItem className="p-0">
+                                            <ListItem role="presentation" className="p-0">
                                                 <ListItem.Left className="flex-1">
                                                     <ArchivedContentLabel content={data} />
                                                 </ListItem.Left>
